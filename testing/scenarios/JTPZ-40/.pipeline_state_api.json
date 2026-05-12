@@ -1,0 +1,25 @@
+{
+  "pipeline": "full_cycle",
+  "issue_id": "JTPZ-40",
+  "level": "api",
+  "pipeline_started": "2026-05-11T00:00:00Z",
+  "current_stage": null,
+  "completed_stages": {
+    "automation": {"status": "completed", "tests_generated": 31, "passed": 6, "xfailed": 25, "failed": 0, "skipped": 0, "mutations_caught": 6, "mutations_missed": 0},
+    "validation_after_automation": {"status": "completed", "api_checks": "13/13"},
+    "fix_after_automation": {
+      "status": "completed",
+      "initial_open_disc": 9,
+      "bugs_created": ["JTPZ-49","JTPZ-50","JTPZ-51","JTPZ-52","JTPZ-53","JTPZ-54","JTPZ-55","JTPZ-56","JTPZ-57"],
+      "remaining_open": 0
+    },
+    "quality": {"status": "completed", "overall_score_pct": 100, "discrepancies": 0},
+    "validation_after_compare": {"status": "completed"},
+    "fixes": {"status": "skipped", "reason": "no_discrepancies_in_comparison_report"},
+    "confirmation_before_delivery": {"status": "completed", "user_decision": "stop"}
+  },
+  "failed_stage": null,
+  "pipeline_completed": "2026-05-11T00:00:00Z",
+  "stopped_before": "zephyr_upload",
+  "resume_instructions": "Resume API pipeline for JTPZ-40 to continue from delivery (zephyr_upload + mr_creation)"
+}

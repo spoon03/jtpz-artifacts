@@ -1,0 +1,101 @@
+{
+  "stage": "scenarios",
+  "issue_id": "JTPZ-40",
+  "timestamp": "2026-05-10T00:00:00Z",
+  "mode": "auto",
+  "applied": true,
+  "force_recheck": false,
+  "metrics": {
+    "before": 59,
+    "after": 59,
+    "reduction_pct": 0.0,
+    "actions_total": 0,
+    "actions_by_type": {
+      "DELETE": 0,
+      "MERGE": 0,
+      "SIMPLIFY": 0
+    },
+    "aliases_normalized": 0,
+    "needs_review": 8
+  },
+  "actions": [],
+  "orphans": [],
+  "open_questions": [
+    {
+      "category": "backend_goal_in_ui",
+      "tc_id": "TC-JTPZ-40-FE-013",
+      "current_level": "ui_isolated",
+      "classifier_goal": "backend_contract",
+      "recommended_action": "KEEP_RECLASSIFY",
+      "recommended_goal": "client_validation",
+      "reason": "Проверка построения POST-запроса клиентом (Content-Type, тело JSON) — UI-уровень корректен"
+    },
+    {
+      "category": "backend_goal_in_ui",
+      "tc_id": "TC-JTPZ-40-FE-014",
+      "current_level": "ui_isolated",
+      "classifier_goal": "backend_contract",
+      "recommended_action": "KEEP_RECLASSIFY",
+      "recommended_goal": "ui_navigation",
+      "reason": "Обработка 201 → редирект на /success — UI-навигация"
+    },
+    {
+      "category": "backend_goal_in_ui",
+      "tc_id": "TC-JTPZ-40-FE-015",
+      "current_level": "ui_isolated",
+      "classifier_goal": "backend_contract",
+      "recommended_action": "KEEP_RECLASSIFY",
+      "recommended_goal": "client_validation",
+      "reason": "Рендер inline-ошибок из ответа 400 — клиентская обработка"
+    },
+    {
+      "category": "backend_goal_in_ui",
+      "tc_id": "TC-JTPZ-40-FE-016",
+      "current_level": "ui_isolated",
+      "classifier_goal": "backend_contract",
+      "recommended_action": "KEEP_RECLASSIFY",
+      "recommended_goal": "ui_rendering",
+      "reason": "Отображение rate-limit-сообщения при 429 — UI-рендер"
+    },
+    {
+      "category": "backend_goal_in_ui",
+      "tc_id": "TC-JTPZ-40-FE-018",
+      "current_level": "ui_isolated",
+      "classifier_goal": "backend_contract",
+      "recommended_action": "KEEP_RECLASSIFY",
+      "recommended_goal": "ui_rendering",
+      "reason": "Рендер страницы /success и кнопки 'Заказать ещё'"
+    },
+    {
+      "category": "backend_goal_in_ui",
+      "tc_id": "TC-JTPZ-40-FE-024",
+      "current_level": "ui_isolated",
+      "classifier_goal": "backend_validation",
+      "recommended_action": "KEEP_RECLASSIFY",
+      "recommended_goal": "client_validation",
+      "reason": "XSS-защита через textContent при рендере ошибок — UI-уровень"
+    },
+    {
+      "category": "backend_goal_in_ui",
+      "tc_id": "TC-US-E2E-002",
+      "current_level": "e2e",
+      "classifier_goal": "backend_contract",
+      "recommended_action": "KEEP",
+      "recommended_goal": "business_value",
+      "reason": "Gap клиент-vs-сервер валидации — реальная интеграционная ценность"
+    },
+    {
+      "category": "backend_goal_in_ui",
+      "tc_id": "TC-US-E2E-003",
+      "current_level": "e2e",
+      "classifier_goal": "backend_contract",
+      "recommended_action": "KEEP",
+      "recommended_goal": "integration_persistence",
+      "reason": "Rate-limit с реальным backend и UI-cleanup — реальный E2E flow"
+    }
+  ],
+  "coverage_check": "preserved",
+  "files_modified": [],
+  "report_file": "SCENARIOS_REDUNDANCY_REPORT.md",
+  "notes": "Auto-safe категорий нет — все случаи попали в backend_goal_in_ui (Ask-only). Safety инварианты I1-I8 соблюдены. Coverage не изменилось."
+}

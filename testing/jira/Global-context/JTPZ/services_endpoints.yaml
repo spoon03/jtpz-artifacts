@@ -1,0 +1,13 @@
+# Source: gitlab:ai-rnd/qa-benchmark-callmeback (README.md, app.py)
+# Created: 2026-05-03
+# Updated: 2026-05-03
+# Updated by: global-context-builder
+
+services:
+  callmeback:
+    description: "CallMeBack — виджет обратного звонка (Flask-приложение: лендинг с формой + админ-панель)"
+    urls:
+      dev: "http://localhost:5000"
+      test: "http://localhost:5000"
+      stage: "http://localhost:5000"
+      prod: "http://localhost:5000"

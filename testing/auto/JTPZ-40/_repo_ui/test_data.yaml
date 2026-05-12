@@ -1,0 +1,39 @@
+JTPZ-40:
+  valid_name: "Иван Иванов"
+  short_name_1: "A"
+  boundary_name_2: "Ян"
+  boundary_name_50: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  valid_phone: "+79001234567"
+  alt_phone: "+79007654321"
+  invalid_phone_no_prefix: "89001234567"
+  invalid_phone_letters: "+7abcdefghij"
+  invalid_phone_short: "+7900"
+  preferred_time_values:
+    - "within_hour"
+    - "today_until_18"
+    - "tomorrow"
+    - "any"
+  preferred_time_labels:
+    within_hour: "В течение часа"
+    today_until_18: "Сегодня до 18:00"
+    tomorrow: "Завтра"
+    any: "Без разницы"
+  comment_500: "**************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************"
+  expected_h1_text: "Закажите обратный звонок"
+  expected_subtitle_text: "Перезвоним в удобное вам время"
+  expected_consent_text: "Нажимая кнопку, вы соглашаетесь с обработкой персональных данных"
+  expected_submit_text: "Заказать звонок"
+  expected_success_text: "Спасибо, мы позвоним вам в выбранное время"
+  expected_order_again_text: "Заказать ещё"
+  expected_rate_limit_text: "Слишком много запросов. Попробуйте позже"
+  expected_network_error_text: "Нет связи с сервером"
+  expected_select_placeholder_text: "Выберите время"
+  expected_phone_placeholder: "+7 900 123 45 67"
+  expected_name_placeholder: "Иван Иванов"
+  expected_comment_placeholder: "Например: удобно звонить после обеда"
+  expected_submit_bg_rgb: "rgb(37, 99, 235)"
+  expected_submit_height_px: 48
+  expected_submit_radius_px: 8
+  expected_form_card_max_width_px: 480
+  expected_form_card_padding_desktop_px: 24
+  expected_form_card_padding_mobile_px: 16

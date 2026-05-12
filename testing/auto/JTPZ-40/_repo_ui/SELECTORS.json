@@ -1,0 +1,116 @@
+{
+  "meta": {
+    "baseUrl": "http://localhost:5000",
+    "generated": "2026-05-11T15:17:32Z",
+    "validated": true,
+    "validationMethod": "browser-automation"
+  },
+  "pages": {
+    "landing": {
+      "elements": {
+        "consent_text": {
+          "matchCount": 1,
+          "selector": ".privacy-note",
+          "selectorType": "class",
+          "validated": true
+        },
+        "error.name": {
+          "matchCount": 1,
+          "selector": "#name-error",
+          "selectorType": "id",
+          "validated": true
+        },
+        "error.network": {
+          "matchCount": 1,
+          "selector": "#form-error",
+          "selectorType": "id",
+          "validated": true
+        },
+        "error.phone": {
+          "matchCount": 1,
+          "selector": "#phone-error",
+          "selectorType": "id",
+          "validated": true
+        },
+        "error.rate_limit": {
+          "matchCount": 1,
+          "selector": "#form-error",
+          "selectorType": "id",
+          "validated": true
+        },
+        "form_card": {
+          "matchCount": 1,
+          "selector": ".form-card",
+          "selectorType": "class",
+          "validated": true
+        },
+        "h1.title": {
+          "matchCount": 1,
+          "selector": "h1",
+          "selectorType": "css",
+          "validated": true
+        },
+        "input.name": {
+          "matchCount": 1,
+          "selector": "#name",
+          "selectorType": "id",
+          "validated": true
+        },
+        "input.phone": {
+          "matchCount": 1,
+          "selector": "#phone",
+          "selectorType": "id",
+          "validated": true
+        },
+        "select.preferred_time": {
+          "matchCount": 1,
+          "selector": "#preferred_time",
+          "selectorType": "id",
+          "validated": true
+        },
+        "submit_button": {
+          "matchCount": 1,
+          "selector": "#submit-btn",
+          "selectorType": "id",
+          "validated": true
+        },
+        "subtitle": {
+          "matchCount": 1,
+          "selector": ".subtitle",
+          "selectorType": "class",
+          "validated": true
+        },
+        "textarea.comment": {
+          "matchCount": 1,
+          "selector": "#comment",
+          "selectorType": "id",
+          "validated": true
+        }
+      },
+      "url": "/"
+    },
+    "success": {
+      "elements": {
+        "order_again_button": {
+          "matchCount": 1,
+          "selector": "a.btn-link",
+          "selectorType": "css",
+          "validated": true
+        },
+        "thank_you_text": {
+          "matchCount": 1,
+          "selector": ".success-text",
+          "selectorType": "class",
+          "validated": true
+        }
+      },
+      "url": "/success"
+    }
+  },
+  "summary": {
+    "failed": [],
+    "pages": 2,
+    "total": 15,
+    "validated": 15
+  }
+}

@@ -1,0 +1,17 @@
+JTPZ-40:
+  endpoint: "/api/requests"
+  preferred_time_values:
+    - "within_hour"
+    - "today_until_18"
+    - "tomorrow"
+    - "any"
+  valid_phone: "+79001234567"
+  valid_name: "Иван"
+  max_name_50: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  short_phone_invalid: "+7900123"
+  long_phone_invalid: "+790012345678"
+  unformatted_phone_invalid: "8 900 123 45 67"
+  invalid_preferred_time: "next_week"
+  rate_limit_window_seconds: 60
+  rate_limit_wait_seconds: 65
+  performance_ms_threshold: 500

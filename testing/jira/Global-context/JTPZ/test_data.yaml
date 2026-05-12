@@ -1,0 +1,104 @@
+# Source: gitlab:ai-rnd/qa-benchmark-callmeback (app.py, seed.py)
+# Created: 2026-05-03
+# Updated: 2026-05-03
+# Updated by: global-context-builder
+
+# Аутентификация
+auth:
+  type: "basic"
+  credentials:
+    user: "admin"
+    password: "admin123"
+  env_vars:
+    - "ADMIN_LOGIN"
+    - "ADMIN_PASSWORD"
+
+# Тестовые пользователи (роли в системе)
+users:
+  visitor:
+    description: "Анонимный посетитель сайта (без авторизации) — отправляет заявку через форму"
+    auth: "none"
+  admin:
+    description: "Оператор call-центра — доступ к /admin через Basic Auth"
+    login: "admin"
+    password: "admin123"
+
+# Тестовые сущности (sample data из seed.py)
+entities:
+  preferred_time_values:
+    - "within_hour"      # «В течение часа»
+    - "today_until_18"   # «Сегодня до 18:00»
+    - "tomorrow"         # «Завтра»
+    - "any"              # «Без разницы»
+  status_values:
+    - "new"
+    - "handled"
+  sample_phones:
+    valid_normalized: "+79001234567"
+    valid_with_format: "+7 (900) 765-43-21"
+    invalid_no_plus: "89001112233"
+  sample_names:
+    normal: "Иван Иванов"
+    boundary_max_length: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"  # 50 символов
+    with_spaces: "  Пётр  "
+    xss_attempt: "<img src=x onerror=alert('xss-name')>"
+    special_chars: "O'Brien — «кавычки» & <tag>"
+  sample_comments:
+    xss_attempt: "<script>alert('xss-comment')</script>"
+    boundary_long: "Б"  # умножить на 450 для теста границ
+    max_500: "*"        # умножить на 500 для теста границы
+
+# Инфраструктура
+infrastructure:
+  database:
+    type: "sqlite"
+    file_path: "call_requests.db"
+    env_var: "DB_PATH"
+  port: 5000
+  host: "0.0.0.0"
+
+# Запуск проекта
+runtime:
+  python_version: "3.11+"
+  install: "pip install -r requirements.txt"
+  seed: "python seed.py"
+  start: "python app.py"
+  # Базовый URL сервиса в test/CI — берётся из env API_BASE_URL,
+  # default = http://localhost:5000 (из services_endpoints.yaml).
+  api_base_url:
+    env_var: "API_BASE_URL"
+    default: "http://localhost:5000"
+
+# UI-тексты пользовательских сообщений
+# (источник: web_callmeback.md § 3.1, согласовано в DISC-005 / TD-008)
+ui_messages:
+  rate_limit_429: "Слишком много запросов. Попробуйте позже"
+  network_error: "Нет связи с сервером"
+
+# Стратегии тестовой изоляции (агрегированный артефакт TD-001..004, TD-009)
+# Конкретные fixture-реализации фиксируются на этапе test-automation-api.
+test_isolation:
+  db_access:
+    method: "direct_sqlite"
+    path_env_var: "DB_PATH"
+    path_default: "call_requests.db"
+    notes: "Прямое подключение через sqlite3 (нет публичного DELETE-эндпоинта)."
+  rate_limit_strategy:
+    parallel_safe_tests: "unique_phone+unique_comment"
+    rate_limit_target_tests: "serial_marker (no parallel)"
+    notes: "Source: request.remote_addr; окно 60 сек/IP."
+  unique_data:
+    phone_factory: "+790 + random 7 digits OR per-process counter"
+    comment_factory: "uuid4()"
+    fixed_phone_tests: "TC-019, TC-020 (тесты формата phone)"
+  e2e_cleanup:
+    method: "direct_sqlite_delete"
+    query: "DELETE FROM call_requests WHERE phone = :test_phone"
+    notes: "Реализуется через ту же sqlite3-fixture, что и db_access."
+
+# UI-стратегии (TD-005..007) — детали резолвятся в test-automation-ui
+ui_test_strategy:
+  selectors_source: "SELECTORS.json (генерируется test-selectors-collector)"
+  mock_strategy: "playwright_page_route"
+  network_error_simulation: "page.route('**/api/requests', route => route.abort('failed'))"
+

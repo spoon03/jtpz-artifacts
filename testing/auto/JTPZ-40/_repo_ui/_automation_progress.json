@@ -1,0 +1,240 @@
+{
+  "issue_id": "JTPZ-40",
+  "type": "ui",
+  "automator_status": "done",
+  "total_scenario_files": 2,
+  "completed_scenario_files": 2,
+  "total_tests": 28,
+  "tests": {
+    "TC-JTPZ-40-FE-001": {
+      "status": "PASSED",
+      "test_file": "tests/JTPZ-40/test_suite_landing_ui.py",
+      "test_function": "test_tc_jtpz_40_fe_001_render_landing",
+      "primary_assertion": "expect(page.locator(sel('landing.h1.title'))).to_have_text(td['expected_h1_text'])",
+      "completed_at": "2026-05-10T00:00:00Z",
+      "mutation_status": "validated"
+    },
+    "TC-JTPZ-40-FE-002": {
+      "status": "XFAILED",
+      "test_file": "tests/JTPZ-40/test_suite_landing_ui.py",
+      "test_function": "test_tc_jtpz_40_fe_002_labels_for_each_field",
+      "primary_assertion": "expect(page.locator('label[for=phone]')).to_have_count(1)",
+      "completed_at": "2026-05-10T00:00:00Z",
+      "mutation_status": "not_applicable"
+    },
+    "TC-JTPZ-40-FE-003": {
+      "status": "XFAILED",
+      "test_file": "tests/JTPZ-40/test_suite_landing_ui.py",
+      "test_function": "test_tc_jtpz_40_fe_003_placeholders",
+      "primary_assertion": "expect(input_name).to_have_attribute('placeholder', td['expected_name_placeholder'])",
+      "completed_at": "2026-05-10T00:00:00Z",
+      "mutation_status": "not_applicable"
+    },
+    "TC-JTPZ-40-FE-004": {
+      "status": "PASSED",
+      "test_file": "tests/JTPZ-40/test_suite_landing_ui.py",
+      "test_function": "test_tc_jtpz_40_fe_004_select_options",
+      "primary_assertion": "expect(options).to_have_count(5)",
+      "completed_at": "2026-05-10T00:00:00Z",
+      "mutation_status": "validated"
+    },
+    "TC-JTPZ-40-FE-005": {
+      "status": "PASSED",
+      "test_file": "tests/JTPZ-40/test_suite_landing_ui.py",
+      "test_function": "test_tc_jtpz_40_fe_005_submit_disabled_by_default",
+      "primary_assertion": "expect(submit).to_be_disabled()",
+      "completed_at": "2026-05-10T00:00:00Z",
+      "mutation_status": "validated"
+    },
+    "TC-JTPZ-40-FE-006": {
+      "status": "PASSED",
+      "test_file": "tests/JTPZ-40/test_suite_landing_ui.py",
+      "test_function": "test_tc_jtpz_40_fe_006_submit_enables_when_valid",
+      "primary_assertion": "expect(submit).to_be_enabled()",
+      "completed_at": "2026-05-10T00:00:00Z",
+      "mutation_status": "validated"
+    },
+    "TC-JTPZ-40-FE-007": {
+      "status": "PASSED",
+      "test_file": "tests/JTPZ-40/test_suite_landing_ui.py",
+      "test_function": "test_tc_jtpz_40_fe_007_name_1_char_disabled",
+      "primary_assertion": "expect(submit).to_be_disabled()",
+      "completed_at": "2026-05-10T00:00:00Z",
+      "mutation_status": "validated"
+    },
+    "TC-JTPZ-40-FE-008": {
+      "status": "PASSED",
+      "test_file": "tests/JTPZ-40/test_suite_landing_ui.py",
+      "test_function": "test_tc_jtpz_40_fe_008_name_2_chars_enabled",
+      "primary_assertion": "expect(submit).to_be_enabled()",
+      "completed_at": "2026-05-10T00:00:00Z",
+      "mutation_status": "validated"
+    },
+    "TC-JTPZ-40-FE-009": {
+      "status": "PASSED",
+      "test_file": "tests/JTPZ-40/test_suite_landing_ui.py",
+      "test_function": "test_tc_jtpz_40_fe_009_name_50_chars_enabled",
+      "primary_assertion": "expect(submit).to_be_enabled()",
+      "completed_at": "2026-05-10T00:00:00Z",
+      "mutation_status": "validated"
+    },
+    "TC-JTPZ-40-FE-010": {
+      "status": "PASSED",
+      "test_file": "tests/JTPZ-40/test_suite_landing_ui.py",
+      "test_function": "test_tc_jtpz_40_fe_010_invalid_phone_disabled",
+      "primary_assertion": "expect(submit).to_be_disabled()",
+      "completed_at": "2026-05-10T00:00:00Z",
+      "mutation_status": "validated"
+    },
+    "TC-JTPZ-40-FE-011": {
+      "status": "PASSED",
+      "test_file": "tests/JTPZ-40/test_suite_landing_ui.py",
+      "test_function": "test_tc_jtpz_40_fe_011_preferred_time_placeholder_disabled",
+      "primary_assertion": "expect(submit).to_be_disabled()",
+      "completed_at": "2026-05-10T00:00:00Z",
+      "mutation_status": "validated"
+    },
+    "TC-JTPZ-40-FE-012": {
+      "status": "PASSED",
+      "test_file": "tests/JTPZ-40/test_suite_landing_ui.py",
+      "test_function": "test_tc_jtpz_40_fe_012_submit_by_enter",
+      "primary_assertion": "expect(page).to_have_url(re.compile(r'.*/success$'))",
+      "completed_at": "2026-05-10T00:00:00Z",
+      "mutation_status": "validated"
+    },
+    "TC-JTPZ-40-FE-013": {
+      "status": "PASSED",
+      "test_file": "tests/JTPZ-40/test_suite_landing_ui.py",
+      "test_function": "test_tc_jtpz_40_fe_013_post_body_and_content_type",
+      "primary_assertion": "assert captured[0]['post_data_json'] == expected_payload",
+      "completed_at": "2026-05-10T00:00:00Z",
+      "mutation_status": "validated"
+    },
+    "TC-JTPZ-40-FE-014": {
+      "status": "PASSED",
+      "test_file": "tests/JTPZ-40/test_suite_landing_ui.py",
+      "test_function": "test_tc_jtpz_40_fe_014_201_redirects_to_success",
+      "primary_assertion": "expect(page).to_have_url(re.compile(r'.*/success$'))",
+      "completed_at": "2026-05-10T00:00:00Z",
+      "mutation_status": "validated"
+    },
+    "TC-JTPZ-40-FE-015": {
+      "status": "PASSED",
+      "test_file": "tests/JTPZ-40/test_suite_landing_ui.py",
+      "test_function": "test_tc_jtpz_40_fe_015_400_inline_errors",
+      "primary_assertion": "expect(page.locator(sel('landing.error.phone'))).to_have_text('invalid format')",
+      "completed_at": "2026-05-10T00:00:00Z",
+      "mutation_status": "validated"
+    },
+    "TC-JTPZ-40-FE-016": {
+      "status": "PASSED",
+      "test_file": "tests/JTPZ-40/test_suite_landing_ui.py",
+      "test_function": "test_tc_jtpz_40_fe_016_429_rate_limit_message",
+      "primary_assertion": "expect(page.locator(sel('landing.error.rate_limit'))).to_have_text(td['expected_rate_limit_text'])",
+      "completed_at": "2026-05-10T00:00:00Z",
+      "mutation_status": "validated"
+    },
+    "TC-JTPZ-40-FE-017": {
+      "status": "PASSED",
+      "test_file": "tests/JTPZ-40/test_suite_landing_ui.py",
+      "test_function": "test_tc_jtpz_40_fe_017_network_error_message",
+      "primary_assertion": "expect(page.locator(sel('landing.error.network'))).to_have_text(td['expected_network_error_text'])",
+      "completed_at": "2026-05-10T00:00:00Z",
+      "mutation_status": "validated"
+    },
+    "TC-JTPZ-40-FE-018": {
+      "status": "XFAILED",
+      "test_file": "tests/JTPZ-40/test_suite_landing_ui.py",
+      "test_function": "test_tc_jtpz_40_fe_018_success_page",
+      "primary_assertion": "expect(page.locator(sel('success.thank_you_text'))).to_have_text(td['expected_success_text'])",
+      "completed_at": "2026-05-10T00:00:00Z",
+      "mutation_status": "not_applicable"
+    },
+    "TC-JTPZ-40-FE-019": {
+      "status": "XFAILED",
+      "test_file": "tests/JTPZ-40/test_suite_landing_ui.py",
+      "test_function": "test_tc_jtpz_40_fe_019_mobile_form_card",
+      "primary_assertion": "assert '16px' in padding",
+      "completed_at": "2026-05-10T00:00:00Z",
+      "mutation_status": "not_applicable"
+    },
+    "TC-JTPZ-40-FE-020": {
+      "status": "XFAILED",
+      "test_file": "tests/JTPZ-40/test_suite_landing_ui.py",
+      "test_function": "test_tc_jtpz_40_fe_020_desktop_form_card",
+      "primary_assertion": "assert '480px' in max_width",
+      "completed_at": "2026-05-10T00:00:00Z",
+      "mutation_status": "not_applicable"
+    },
+    "TC-JTPZ-40-FE-021": {
+      "status": "XFAILED",
+      "test_file": "tests/JTPZ-40/test_suite_landing_ui.py",
+      "test_function": "test_tc_jtpz_40_fe_021_submit_button_style",
+      "primary_assertion": "assert style['height'] == '48px'",
+      "completed_at": "2026-05-10T00:00:00Z",
+      "mutation_status": "not_applicable"
+    },
+    "TC-JTPZ-40-FE-022": {
+      "status": "XFAILED",
+      "test_file": "tests/JTPZ-40/test_suite_landing_ui.py",
+      "test_function": "test_tc_jtpz_40_fe_022_disabled_button_style",
+      "primary_assertion": "assert abs(float(style['opacity']) - 0.5) < 0.05",
+      "completed_at": "2026-05-10T00:00:00Z",
+      "mutation_status": "not_applicable"
+    },
+    "TC-JTPZ-40-FE-023": {
+      "status": "XFAILED",
+      "test_file": "tests/JTPZ-40/test_suite_landing_ui.py",
+      "test_function": "test_tc_jtpz_40_fe_023_focus_outline",
+      "primary_assertion": "assert style['style'] != 'none'",
+      "completed_at": "2026-05-10T00:00:00Z",
+      "mutation_status": "not_applicable"
+    },
+    "TC-JTPZ-40-FE-024": {
+      "status": "PASSED",
+      "test_file": "tests/JTPZ-40/test_suite_landing_ui.py",
+      "test_function": "test_tc_jtpz_40_fe_024_xss_protection",
+      "primary_assertion": "assert dialog_fired == []",
+      "completed_at": "2026-05-10T00:00:00Z",
+      "mutation_status": "validated"
+    },
+    "TC-JTPZ-40-FE-025": {
+      "status": "PASSED",
+      "test_file": "tests/JTPZ-40/test_suite_landing_ui.py",
+      "test_function": "test_tc_jtpz_40_fe_025_comment_500_chars",
+      "primary_assertion": "expect(page.locator(sel('landing.submit_button'))).to_be_enabled()",
+      "completed_at": "2026-05-10T00:00:00Z",
+      "mutation_status": "validated"
+    },
+    "TC-US-E2E-001": {
+      "status": "PASSED",
+      "test_file": "tests/JTPZ-40/test_suite_e2e.py",
+      "test_function": "test_tc_us_e2e_001_happy_path",
+      "primary_assertion": "expect(page).to_have_url(re.compile(r'.*/success$'))",
+      "completed_at": "2026-05-10T00:00:00Z",
+      "mutation_status": "validated"
+    },
+    "TC-US-E2E-002": {
+      "status": "XFAILED",
+      "test_file": "tests/JTPZ-40/test_suite_e2e.py",
+      "test_function": "test_tc_us_e2e_002_server_validation_inline_error",
+      "primary_assertion": "assert actual_status == 400",
+      "completed_at": "2026-05-10T00:00:00Z",
+      "mutation_status": "not_applicable"
+    },
+    "TC-US-E2E-003": {
+      "status": "XFAILED",
+      "test_file": "tests/JTPZ-40/test_suite_e2e.py",
+      "test_function": "test_tc_us_e2e_003_rate_limit",
+      "primary_assertion": "assert actual_status == 429",
+      "completed_at": "2026-05-10T00:00:00Z",
+      "mutation_status": "not_applicable"
+    }
+  },
+  "mutation_summary": {
+    "total_to_validate": 18,
+    "validated": 18,
+    "failed": 0
+  },
+  "updated_at": "2026-05-11T15:46:37.809548Z"
+}

@@ -1,0 +1,83 @@
+[15:35:02] mutator worker starting
+[15:35:02]   idle, automator=running, sleeping 8s (idle_iter=1)
+[15:35:10]   idle, automator=running, sleeping 11s (idle_iter=2)
+[15:35:21]   idle, automator=running, sleeping 17s (idle_iter=3)
+[15:35:38]   idle, automator=running, sleeping 25s (idle_iter=4)
+[15:36:03]   idle, automator=running, sleeping 30s (idle_iter=5)
+[15:36:33]   idle, automator=running, sleeping 30s (idle_iter=6)
+[15:37:03]   idle, automator=running, sleeping 30s (idle_iter=7)
+[15:37:33]   idle, automator=running, sleeping 30s (idle_iter=8)
+[15:38:03]   idle, automator=running, sleeping 30s (idle_iter=9)
+[15:38:33]   idle, automator=running, sleeping 30s (idle_iter=10)
+[15:39:03]   idle, automator=running, sleeping 30s (idle_iter=11)
+[15:39:33]   idle, automator=running, sleeping 30s (idle_iter=12)
+[15:40:03]   idle, automator=running, sleeping 30s (idle_iter=13)
+[15:40:33]   idle, automator=running, sleeping 30s (idle_iter=14)
+[15:41:03] processing mutation for TC-JTPZ-40-FE-001 (test_tc_jtpz_40_fe_001_render_landing)
+[15:41:03]   mutated TC-JTPZ-40-FE-001 line 51: expect(page.locator("textarea[name=comment]")).to_be_visible() -> expect(page.locator("textarea[name=comment]")).not_to_be_visible()
+[15:41:12]   mutation FAIL (expected) for TC-JTPZ-40-FE-001
+[15:41:16] processing mutation for TC-JTPZ-40-FE-004 (test_tc_jtpz_40_fe_004_select_options)
+[15:41:16]   mutated TC-JTPZ-40-FE-004 line 137: expect(options).to_have_count(5) -> expect(options).to_have_count(782)
+[15:41:26]   mutation FAIL (expected) for TC-JTPZ-40-FE-004
+[15:41:30] processing mutation for TC-JTPZ-40-FE-005 (test_tc_jtpz_40_fe_005_submit_disabled_by_default)
+[15:41:30]   mutated TC-JTPZ-40-FE-005 line 168: expect(submit).to_be_disabled() -> expect(submit).to_be_enabled()
+[15:41:39]   mutation FAIL (expected) for TC-JTPZ-40-FE-005
+[15:41:43] processing mutation for TC-JTPZ-40-FE-006 (test_tc_jtpz_40_fe_006_submit_enables_when_valid)
+[15:41:43]   mutated TC-JTPZ-40-FE-006 line 194: expect(submit).to_be_enabled() -> expect(submit).to_be_disabled()
+[15:41:53]   mutation FAIL (expected) for TC-JTPZ-40-FE-006
+[15:41:57] processing mutation for TC-JTPZ-40-FE-007 (test_tc_jtpz_40_fe_007_name_1_char_disabled)
+[15:41:57]   mutated TC-JTPZ-40-FE-007 line 214: expect(page.locator(sel("landing.submit_button"))).to_be_disabled() -> expect(page.locator(sel("landing.submit_button"))).to_be_enabled()
+[15:42:06]   mutation FAIL (expected) for TC-JTPZ-40-FE-007
+[15:42:10] processing mutation for TC-JTPZ-40-FE-008 (test_tc_jtpz_40_fe_008_name_2_chars_enabled)
+[15:42:10]   mutated TC-JTPZ-40-FE-008 line 231: expect(page.locator(sel("landing.submit_button"))).to_be_enabled() -> expect(page.locator(sel("landing.submit_button"))).to_be_disabled()
+[15:42:19]   mutation FAIL (expected) for TC-JTPZ-40-FE-008
+[15:42:22] processing mutation for TC-JTPZ-40-FE-009 (test_tc_jtpz_40_fe_009_name_50_chars_enabled)
+[15:42:22]   mutated TC-JTPZ-40-FE-009 line 255: expect(page.locator(sel("landing.submit_button"))).to_be_enabled() -> expect(page.locator(sel("landing.submit_button"))).to_be_disabled()
+[15:42:31]   mutation FAIL (expected) for TC-JTPZ-40-FE-009
+[15:42:35] processing mutation for TC-JTPZ-40-FE-010 (test_tc_jtpz_40_fe_010_invalid_phone_disabled)
+[15:42:35]   mutated TC-JTPZ-40-FE-010 line 281: expect(submit).to_be_disabled() -> expect(submit).to_be_enabled()
+[15:42:44]   mutation FAIL (expected) for TC-JTPZ-40-FE-010
+[15:42:48] processing mutation for TC-JTPZ-40-FE-011 (test_tc_jtpz_40_fe_011_preferred_time_placeholder_disabled)
+[15:42:48]   mutated TC-JTPZ-40-FE-011 line 299: expect(page.locator(sel("landing.submit_button"))).to_be_disabled() -> expect(page.locator(sel("landing.submit_button"))).to_be_enabled()
+[15:42:57]   mutation FAIL (expected) for TC-JTPZ-40-FE-011
+[15:43:01] processing mutation for TC-JTPZ-40-FE-012 (test_tc_jtpz_40_fe_012_submit_by_enter)
+[15:43:01]   mutated TC-JTPZ-40-FE-012 line 323: expect(page.locator(sel("landing.submit_button"))).to_be_enabled() -> expect(page.locator(sel("landing.submit_button"))).to_be_disabled()
+[15:43:10]   mutation FAIL (expected) for TC-JTPZ-40-FE-012
+[15:43:14] processing mutation for TC-JTPZ-40-FE-013 (test_tc_jtpz_40_fe_013_post_body_and_content_type)
+[15:43:14] processing mutation for TC-JTPZ-40-FE-014 (test_tc_jtpz_40_fe_014_201_redirects_to_success)
+[15:43:14] processing mutation for TC-JTPZ-40-FE-015 (test_tc_jtpz_40_fe_015_400_inline_errors)
+[15:43:14]   mutated TC-JTPZ-40-FE-015 line 427: expect(page.locator(sel("landing.error.name"))).to_have_text("too short") -> expect(page.locator(sel("landing.error.name"))).to_have_text("MUTATION_WRONG_TEX
+[15:43:23]   mutation FAIL (expected) for TC-JTPZ-40-FE-015
+[15:43:27] processing mutation for TC-JTPZ-40-FE-016 (test_tc_jtpz_40_fe_016_429_rate_limit_message)
+[15:43:27] processing mutation for TC-JTPZ-40-FE-017 (test_tc_jtpz_40_fe_017_network_error_message)
+[15:43:27] processing mutation for TC-JTPZ-40-FE-024 (test_tc_jtpz_40_fe_024_xss_protection)
+[15:43:27] processing mutation for TC-JTPZ-40-FE-025 (test_tc_jtpz_40_fe_025_comment_500_chars)
+[15:43:27]   mutated TC-JTPZ-40-FE-025 line 710: expect(page.locator(sel("landing.submit_button"))).to_be_enabled() -> expect(page.locator(sel("landing.submit_button"))).to_be_disabled()
+[15:43:36]   mutation FAIL (expected) for TC-JTPZ-40-FE-025
+[15:43:40] processing mutation for TC-US-E2E-001 (test_tc_us_e2e_001_happy_path)
+[15:43:40]   mutated TC-US-E2E-001 line 89: expect(page.locator(sel("landing.submit_button"))).to_be_disabled() -> expect(page.locator(sel("landing.submit_button"))).to_be_enabled()
+[15:43:52]   mutation FAIL (expected) for TC-US-E2E-001
+[15:43:58] automator_status=done and no pending. exiting.
+[15:43:58] DONE summary: validated=13, missed=0, errors=5
+[15:45:07] mutator worker starting
+[15:45:07] processing mutation for TC-JTPZ-40-FE-013 (test_tc_jtpz_40_fe_013_post_body_and_content_type)
+[15:45:07] processing mutation for TC-JTPZ-40-FE-014 (test_tc_jtpz_40_fe_014_201_redirects_to_success)
+[15:45:07]   mutated TC-JTPZ-40-FE-014 line 399: expect(page).to_have_url(re.compile(r".*/success$")) -> expect(page).to_have_url(re.compile(".*/MUTATION_NEVER_MATCHES_XYZ$/"))
+[15:45:16]   mutation FAIL (expected) for TC-JTPZ-40-FE-014
+[15:45:21] processing mutation for TC-JTPZ-40-FE-016 (test_tc_jtpz_40_fe_016_429_rate_limit_message)
+[15:45:21]   mutated TC-JTPZ-40-FE-016 line 455: expect(page.locator(sel("landing.error.rate_limit"))).to_have_text(td["expected_ -> expect(page.locator(sel("landing.error.rate_limit"))).to_have_text("MUTATION_WRO
+[15:45:30]   mutation FAIL (expected) for TC-JTPZ-40-FE-016
+[15:45:34] processing mutation for TC-JTPZ-40-FE-017 (test_tc_jtpz_40_fe_017_network_error_message)
+[15:45:34]   mutated TC-JTPZ-40-FE-017 line 477: expect(page.locator(sel("landing.error.network"))).to_have_text(td["expected_net -> expect(page.locator(sel("landing.error.network"))).to_have_text("MUTATION_WRONG_
+[15:45:43]   mutation FAIL (expected) for TC-JTPZ-40-FE-017
+[15:45:47] processing mutation for TC-JTPZ-40-FE-024 (test_tc_jtpz_40_fe_024_xss_protection)
+[15:45:47]   mutated TC-JTPZ-40-FE-024 line 680: expect(page.locator(sel("landing.error.name"))).to_have_text(xss_payload) -> expect(page.locator(sel("landing.error.name"))).to_have_text("MUTATION_WRONG_TEX
+[15:45:55]   mutation FAIL (expected) for TC-JTPZ-40-FE-024
+[15:45:59] automator_status=done and no pending. exiting.
+[15:45:59] DONE summary: validated=4, missed=0, errors=1
+[15:46:28] mutator worker starting
+[15:46:28] processing mutation for TC-JTPZ-40-FE-013 (test_tc_jtpz_40_fe_013_post_body_and_content_type)
+[15:46:28]   mutated TC-JTPZ-40-FE-013 line 372: assert req["post_data_json"] == expected_payload, f"Body mismatch: {req['post_da -> assert req["post_data_json"] == "MUTATION_WRONG_VAL_XYZ_DO_NOT_LEAVE"  # mutated
+[15:46:33]   mutation FAIL (expected) for TC-JTPZ-40-FE-013
+[15:46:37] automator_status=done and no pending. exiting.
+[15:46:37] DONE summary: validated=1, missed=0, errors=0

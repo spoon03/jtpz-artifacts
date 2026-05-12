@@ -1,0 +1,9 @@
+# API tests configuration
+# Base URL is also overridable via env var API_BASE_URL.
+base_url: "http://localhost:5000"
+timeout: 30
+retry_count: 1
+retry_delay: 1
+admin:
+  login: "admin"
+  password: "admin123"

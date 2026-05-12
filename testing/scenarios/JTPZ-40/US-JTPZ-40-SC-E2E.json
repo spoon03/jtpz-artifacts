@@ -1,0 +1,178 @@
+{
+  "testSuite": {
+    "name": "US-JTPZ-40",
+    "description": "E2E сценарии: посетитель оставляет заявку на обратный звонок через лендинг и видит страницу подтверждения",
+    "service_name": "e2e",
+    "level": "ui",
+    "testScope": "e2e",
+    "mockDependencies": [],
+    "testCases": [
+      {
+        "id": "TC-US-E2E-001",
+        "name": "Успешная подача валидной заявки → переход на /success → возврат на /",
+        "description": "Полный сквозной happy-path: посетитель открывает лендинг, заполняет форму валидными данными, отправляет, попадает на /success, нажимает 'Заказать ещё' и возвращается на форму. Проверяется реальная цепочка UI → POST /api/requests → SQLite → /success.",
+        "priority": "HIGH",
+        "preconditions": [
+          "Сервис callmeback запущен на http://localhost:5000 (см. services_endpoints.yaml)",
+          "БД SQLite (call_requests.db) доступна и инициализирована (python seed.py выполнен)",
+          "Очищен rate-limit для тестового IP (для гарантии чистого 201 на новую заявку с уникальным набором name+phone+preferred_time+comment)",
+          "Браузер открыт, cookies/local storage пустые (приложение их не использует)"
+        ],
+        "testSteps": [
+          {
+            "stepNumber": 1,
+            "action": "Открыть в браузере GET http://localhost:5000/",
+            "inputData": "URL: http://localhost:5000/",
+            "expectedResult": "Загрузилась HTML-страница лендинга. Виден заголовок ${selector:landing.h1.title} с текстом 'Закажите обратный звонок' и подзаголовок ${selector:landing.subtitle} 'Перезвоним в удобное вам время'. Видна форма с 4 полями: Имя, Телефон, Удобное время, Комментарий. Кнопка ${selector:landing.submit_button} 'Заказать звонок' имеет атрибут disabled."
+          },
+          {
+            "stepNumber": 2,
+            "action": "Ввести в поле **Имя** валидное значение",
+            "inputData": "name: \"Иван Иванов\"",
+            "expectedResult": "Значение отображается в поле ${selector:landing.input.name}. Кнопка submit остаётся disabled (заполнено только одно поле)."
+          },
+          {
+            "stepNumber": 3,
+            "action": "Ввести в поле **Телефон** валидный номер в формате +7XXXXXXXXXX",
+            "inputData": "phone: \"+79001234567\"",
+            "expectedResult": "Значение отображается в поле ${selector:landing.input.phone}. Кнопка submit остаётся disabled (не выбрано удобное время)."
+          },
+          {
+            "stepNumber": 4,
+            "action": "Выбрать в выпадающем списке **Удобное время** значение 'В течение часа'",
+            "inputData": "preferred_time: within_hour",
+            "expectedResult": "Поле ${selector:landing.select.preferred_time} имеет value=\"within_hour\". Все обязательные поля валидны. Атрибут disabled с кнопки ${selector:landing.submit_button} снят."
+          },
+          {
+            "stepNumber": 5,
+            "action": "Ввести в поле **Комментарий** опциональный текст",
+            "inputData": "comment: \"Удобно после обеда\"",
+            "expectedResult": "Значение отображается в поле ${selector:landing.textarea.comment}. Кнопка submit активна."
+          },
+          {
+            "stepNumber": 6,
+            "action": "Нажать кнопку **Заказать звонок**",
+            "inputData": "—",
+            "expectedResult": "Браузер выполняет fetch POST http://localhost:5000/api/requests с заголовком Content-Type: application/json и телом {\"name\":\"Иван Иванов\",\"phone\":\"+79001234567\",\"preferred_time\":\"within_hour\",\"comment\":\"Удобно после обеда\"}. Сервер отвечает 201 Created с телом {id, status:'accepted', created_at}."
+          },
+          {
+            "stepNumber": 7,
+            "action": "Дождаться редиректа",
+            "inputData": "—",
+            "expectedResult": "URL в адресной строке = http://localhost:5000/success. На странице виден текст 'Спасибо, мы позвоним вам в выбранное время' (${selector:success.thank_you_text}) и кнопка ${selector:success.order_again_button} 'Заказать ещё'."
+          },
+          {
+            "stepNumber": 8,
+            "action": "Нажать кнопку **Заказать ещё**",
+            "inputData": "—",
+            "expectedResult": "URL в адресной строке = http://localhost:5000/. Снова отображается форма заявки в исходном (пустом) состоянии. Кнопка submit опять disabled."
+          }
+        ],
+        "postconditions": [
+          "Запись о заявке сохранена в БД call_requests (name='Иван Иванов', phone='+79001234567', preferred_time='within_hour', comment='Удобно после обеда', status='new')",
+          "Cleanup: удалить созданную заявку напрямую из БД (DELETE FROM call_requests WHERE phone='+79001234567' AND comment='Удобно после обеда') — публичный API удаления отсутствует, см. ERRORS_TEST-DATA.md"
+        ],
+        "tags": ["positive", "e2e", "smoke", "ui"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-FE-10", "F-JTPZ-40-FE-12", "F-JTPZ-40-FE-14", "F-JTPZ-40-FE-18"],
+          "acceptanceCriteria": ["AC-JTPZ-40-01", "AC-JTPZ-40-02", "AC-JTPZ-40-03", "AC-JTPZ-40-04", "AC-JTPZ-40-05"],
+          "userStory": "US-JTPZ-40"
+        }
+      },
+      {
+        "id": "TC-US-E2E-002",
+        "name": "E2E negative: серверная валидация — посетитель видит inline-ошибку под полем",
+        "description": "Сквозной negative-сценарий: посетитель отправляет заявку, форма проходит клиентскую валидацию (нативный input type=tel её пропускает), но backend возвращает 400 validation_failed (например, при гонке версий правил валидации). Проверяется, что UI корректно отображает inline-ошибку под полем и форма не теряет данные.",
+        "priority": "HIGH",
+        "preconditions": [
+          "Сервис callmeback запущен на http://localhost:5000",
+          "БД SQLite доступна",
+          "Браузер открыт на http://localhost:5000/"
+        ],
+        "testSteps": [
+          {
+            "stepNumber": 1,
+            "action": "Заполнить форму данными, которые клиентская валидация пропускает, но серверная отклоняет (граничная ситуация — например, имя из спецсимволов, которое регулярка клиента не ловит)",
+            "inputData": "name: \"<\", phone: \"+79001234567\", preferred_time: \"any\", comment: \"\"",
+            "expectedResult": "Поля заполнены. Кнопка ${selector:landing.submit_button} активна (клиентская валидация по min/maxLength прошла)."
+          },
+          {
+            "stepNumber": 2,
+            "action": "Нажать кнопку **Заказать звонок**",
+            "inputData": "—",
+            "expectedResult": "Выполняется POST http://localhost:5000/api/requests. Сервер возвращает 400 Bad Request с телом {\"error\":\"validation_failed\",\"fields\":{\"name\":\"...\"}}."
+          },
+          {
+            "stepNumber": 3,
+            "action": "Проверить состояние страницы",
+            "inputData": "—",
+            "expectedResult": "URL остаётся http://localhost:5000/ (нет редиректа). Под полем ${selector:landing.input.name} отображается inline-ошибка красного цвета (${selector:landing.error.name}). Введённые ранее значения phone, preferred_time не сброшены."
+          }
+        ],
+        "postconditions": [
+          "Заявка НЕ создана в БД (SELECT COUNT(*) FROM call_requests WHERE phone='+79001234567' AND name='<' = 0)"
+        ],
+        "tags": ["negative", "e2e", "ui"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-FE-12", "F-JTPZ-40-FE-15"],
+          "acceptanceCriteria": ["AC-JTPZ-40-02"],
+          "userStory": "US-JTPZ-40"
+        }
+      },
+      {
+        "id": "TC-US-E2E-003",
+        "name": "E2E negative: rate-limit при повторной отправке одинаковой заявки в 60 секунд",
+        "description": "Сквозной сценарий защиты от двойного клика: посетитель успешно подаёт заявку (201 → /success), возвращается на форму, повторно заполняет точно те же данные и отправляет — сервер возвращает 429 и UI показывает общее сообщение об ошибке.",
+        "priority": "HIGH",
+        "preconditions": [
+          "Сервис callmeback запущен на http://localhost:5000",
+          "БД SQLite доступна",
+          "Очищен rate-limit для тестового IP (нет недавней заявки с теми же name+phone+preferred_time+comment за последние 60 сек)",
+          "Браузер открыт на http://localhost:5000/"
+        ],
+        "testSteps": [
+          {
+            "stepNumber": 1,
+            "action": "Заполнить форму валидными данными",
+            "inputData": "name: \"Пётр Петров\", phone: \"+79007654321\", preferred_time: \"tomorrow\", comment: \"\"",
+            "expectedResult": "Все поля заполнены, кнопка ${selector:landing.submit_button} активна."
+          },
+          {
+            "stepNumber": 2,
+            "action": "Нажать кнопку **Заказать звонок**",
+            "inputData": "—",
+            "expectedResult": "POST /api/requests → 201 Created. Происходит редирект на http://localhost:5000/success."
+          },
+          {
+            "stepNumber": 3,
+            "action": "Нажать кнопку **Заказать ещё** на странице /success",
+            "inputData": "—",
+            "expectedResult": "URL = http://localhost:5000/. Видна пустая форма."
+          },
+          {
+            "stepNumber": 4,
+            "action": "Заполнить форму ТЕМИ ЖЕ данными (точное совпадение по name+phone+preferred_time+comment) в течение 60 секунд",
+            "inputData": "name: \"Пётр Петров\", phone: \"+79007654321\", preferred_time: \"tomorrow\", comment: \"\"",
+            "expectedResult": "Кнопка submit активна."
+          },
+          {
+            "stepNumber": 5,
+            "action": "Нажать кнопку **Заказать звонок**",
+            "inputData": "—",
+            "expectedResult": "POST /api/requests → 429 Too Many Requests. URL остаётся http://localhost:5000/ (нет редиректа). Рядом с формой/кнопкой отображается общее сообщение ${selector:landing.error.rate_limit} с точным текстом 'Слишком много запросов. Попробуйте позже'."
+          }
+        ],
+        "postconditions": [
+          "В БД ровно 1 запись с phone='+79007654321' и комбинацией ключевых полей (вторая отправка отклонена)",
+          "Cleanup: DELETE FROM call_requests WHERE phone='+79007654321'"
+        ],
+        "tags": ["negative", "e2e", "ui"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-FE-12", "F-JTPZ-40-FE-16"],
+          "acceptanceCriteria": ["AC-JTPZ-40-02"],
+          "userStory": "US-JTPZ-40"
+        }
+      }
+    ]
+  }
+}

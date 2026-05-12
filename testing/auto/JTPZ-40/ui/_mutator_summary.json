@@ -1,0 +1,12 @@
+{
+  "status": "success",
+  "mode": "mutator",
+  "tests_mutated": 1,
+  "mutations_caught": 1,
+  "mutations_missed": 0,
+  "weakness_tests": [],
+  "errors_count": 0,
+  "processed_tcs": [
+    "TC-JTPZ-40-FE-013"
+  ]
+}

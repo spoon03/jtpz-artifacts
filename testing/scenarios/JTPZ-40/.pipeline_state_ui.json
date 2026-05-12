@@ -1,0 +1,26 @@
+{
+  "pipeline": "full_cycle",
+  "issue_id": "JTPZ-40",
+  "level": "ui",
+  "pipeline_started": "2026-05-11T00:00:00Z",
+  "current_stage": null,
+  "completed_stages": {
+    "selectors": {"status": "completed", "elements_collected": 15, "elements_validated": 15, "pages": ["landing", "success"]},
+    "automation": {"status": "completed", "tests_generated": 28, "passed": 18, "xfailed": 10, "failed": 0, "skipped": 0, "mutations_caught": 18, "mutations_missed": 0},
+    "validation_after_automation": {"status": "completed", "ui_checks": "15/15"},
+    "fix_after_automation": {
+      "status": "completed",
+      "initial_open_disc": 8,
+      "bugs_created": ["JTPZ-58","JTPZ-59","JTPZ-60","JTPZ-61","JTPZ-62","JTPZ-63","JTPZ-64","JTPZ-65"],
+      "remaining_open": 0
+    },
+    "quality": {"status": "completed", "overall_score_pct": 99, "discrepancies": 5, "discrepancies_kind": "known_limitation_or_minor"},
+    "validation_after_compare": {"status": "completed"},
+    "fixes": {"status": "skipped", "reason": "discrepancies_are_known_limitations"},
+    "confirmation_before_delivery": {"status": "completed", "user_decision": "stop"}
+  },
+  "failed_stage": null,
+  "pipeline_completed": "2026-05-11T00:00:00Z",
+  "stopped_before": "zephyr_upload",
+  "resume_instructions": "Resume UI pipeline for JTPZ-40 to continue from delivery (zephyr_upload + mr_creation)"
+}

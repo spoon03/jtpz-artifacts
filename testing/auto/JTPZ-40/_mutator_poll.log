@@ -1,0 +1,15 @@
+POLL_START 2026-05-11T15:19:47Z
+15:19:47 waiting for progress file...
+15:23:28 progress: running|tests=28|passed=0|pending_mut=0
+15:40:54 progress: done|tests=28|passed=18|pending_mut=18
+15:41:15 progress: done|tests=28|passed=18|pending_mut=17
+15:41:35 progress: done|tests=28|passed=18|pending_mut=15
+15:41:55 progress: done|tests=28|passed=18|pending_mut=14
+15:42:15 progress: done|tests=28|passed=18|pending_mut=12
+15:42:36 progress: done|tests=28|passed=18|pending_mut=10
+15:42:56 progress: done|tests=28|passed=18|pending_mut=9
+15:43:16 progress: done|tests=28|passed=18|pending_mut=5
+15:43:36 progress: done|tests=28|passed=18|pending_mut=1
+15:43:57 progress: done|tests=28|passed=18|pending_mut=0
+TRIGGER_DONE_NO_PENDING
+POLL_END elapsed=1440s 2026-05-11T15:43:57Z

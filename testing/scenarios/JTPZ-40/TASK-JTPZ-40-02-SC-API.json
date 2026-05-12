@@ -1,0 +1,843 @@
+{
+  "testSuite": {
+    "name": "TASK-JTPZ-40-02 — Эндпоинт POST /api/requests (Backend)",
+    "service_name": "CallMeBack Backend",
+    "level": "api",
+    "testScope": "isolated",
+    "mockDependencies": [],
+    "testCases": [
+      {
+        "id": "TC-JTPZ-40-BE-001",
+        "name": "Успешное создание заявки с минимально валидным телом (без comment)",
+        "tags": ["api", "positive", "smoke"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-BE-01", "F-JTPZ-40-BE-02", "F-JTPZ-40-BE-03", "F-JTPZ-40-BE-04", "F-JTPZ-40-BE-14", "F-JTPZ-40-BE-16", "F-JTPZ-40-BE-17"],
+          "acceptanceCriteria": ["AC-JTPZ-40-BE-01", "AC-JTPZ-40-BE-02", "AC-JTPZ-40-BE-03", "AC-JTPZ-40-BE-14"],
+          "userStory": null
+        },
+        "preconditions": [
+          "Сервис CallMeBack запущен на http://localhost:5000",
+          "БД SQLite инициализирована через schema.sql (таблица call_requests существует)",
+          "На текущем IP (определяется Flask request.remote_addr) за последние 60 секунд не было заявок с теми же name+phone+preferred_time+comment"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "action": "POST http://localhost:5000/api/requests",
+            "inputData": "Headers: Content-Type: application/json\nBody: {\"name\": \"Иван\", \"phone\": \"+79001234567\", \"preferred_time\": \"within_hour\"}",
+            "expectedResult": "HTTP 201 Created. Заголовок Content-Type: application/json; charset=utf-8. Body содержит integer id, status=\"accepted\", created_at в формате YYYY-MM-DDTHH:MM:SS+03:00"
+          },
+          {
+            "step": 2,
+            "action": "Проверить запись в БД: SELECT * FROM call_requests WHERE id = <id из ответа>",
+            "inputData": "id из ответа предыдущего шага",
+            "expectedResult": "Найдена запись: name=\"Иван\", phone=\"+79001234567\", preferred_time=\"within_hour\", comment=\"\", status=\"new\", created_at заполнен"
+          }
+        ],
+        "postconditions": [
+          "DELETE FROM call_requests WHERE id = <id из ответа> (очистка тестовой записи)"
+        ]
+      },
+      {
+        "id": "TC-JTPZ-40-BE-002",
+        "name": "Успешное создание заявки с полным телом (с comment)",
+        "tags": ["api", "positive"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-BE-03", "F-JTPZ-40-BE-14", "F-JTPZ-40-BE-16"],
+          "acceptanceCriteria": ["AC-JTPZ-40-BE-01", "AC-JTPZ-40-BE-02"],
+          "userStory": null
+        },
+        "preconditions": [
+          "Сервис CallMeBack запущен на http://localhost:5000",
+          "БД SQLite инициализирована"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "action": "POST http://localhost:5000/api/requests",
+            "inputData": "Headers: Content-Type: application/json\nBody: {\"name\": \"Иван Иванов\", \"phone\": \"+79001234567\", \"preferred_time\": \"today_until_18\", \"comment\": \"Удобно после 18:00\"}",
+            "expectedResult": "HTTP 201 Created. Body: {\"id\": <int>, \"status\": \"accepted\", \"created_at\": \"<ISO8601 +03:00>\"}"
+          },
+          {
+            "step": 2,
+            "action": "SELECT comment FROM call_requests WHERE id = <id>",
+            "inputData": "id из ответа",
+            "expectedResult": "comment = \"Удобно после 18:00\""
+          }
+        ],
+        "postconditions": [
+          "DELETE FROM call_requests WHERE id = <id>"
+        ]
+      },
+      {
+        "id": "TC-JTPZ-40-BE-003",
+        "name": "Принимаются все валидные значения preferred_time (within_hour, today_until_18, tomorrow, any)",
+        "tags": ["api", "positive", "boundary"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-BE-07"],
+          "acceptanceCriteria": ["AC-JTPZ-40-BE-13"],
+          "userStory": null
+        },
+        "preconditions": [
+          "Сервис CallMeBack запущен",
+          "Между запросами меняется хотя бы одно из полей (например, comment), либо ожидание 60 сек, чтобы не сработал rate-limit"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "action": "POST http://localhost:5000/api/requests",
+            "inputData": "{\"name\": \"Иван\", \"phone\": \"+79001234567\", \"preferred_time\": \"within_hour\", \"comment\": \"c1\"}",
+            "expectedResult": "HTTP 201 Created"
+          },
+          {
+            "step": 2,
+            "action": "POST http://localhost:5000/api/requests",
+            "inputData": "{\"name\": \"Иван\", \"phone\": \"+79001234567\", \"preferred_time\": \"today_until_18\", \"comment\": \"c2\"}",
+            "expectedResult": "HTTP 201 Created"
+          },
+          {
+            "step": 3,
+            "action": "POST http://localhost:5000/api/requests",
+            "inputData": "{\"name\": \"Иван\", \"phone\": \"+79001234567\", \"preferred_time\": \"tomorrow\", \"comment\": \"c3\"}",
+            "expectedResult": "HTTP 201 Created"
+          },
+          {
+            "step": 4,
+            "action": "POST http://localhost:5000/api/requests",
+            "inputData": "{\"name\": \"Иван\", \"phone\": \"+79001234567\", \"preferred_time\": \"any\", \"comment\": \"c4\"}",
+            "expectedResult": "HTTP 201 Created"
+          }
+        ],
+        "postconditions": [
+          "DELETE FROM call_requests WHERE id IN (<id1>, <id2>, <id3>, <id4>)"
+        ]
+      },
+      {
+        "id": "TC-JTPZ-40-BE-004",
+        "name": "Имя на границе минимальной длины (2 символа) — 201",
+        "tags": ["api", "positive", "boundary"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-BE-05"],
+          "acceptanceCriteria": ["AC-JTPZ-40-BE-01"],
+          "userStory": null
+        },
+        "preconditions": [
+          "Сервис CallMeBack запущен"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "action": "POST http://localhost:5000/api/requests",
+            "inputData": "{\"name\": \"Ян\", \"phone\": \"+79001234567\", \"preferred_time\": \"any\"}",
+            "expectedResult": "HTTP 201 Created. Body содержит id, status=\"accepted\""
+          }
+        ],
+        "postconditions": [
+          "DELETE FROM call_requests WHERE id = <id>"
+        ]
+      },
+      {
+        "id": "TC-JTPZ-40-BE-005",
+        "name": "Имя на границе максимальной длины (50 символов) — 201",
+        "tags": ["api", "positive", "boundary"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-BE-05"],
+          "acceptanceCriteria": ["AC-JTPZ-40-BE-01"],
+          "userStory": null
+        },
+        "preconditions": [
+          "Сервис CallMeBack запущен"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "action": "POST http://localhost:5000/api/requests",
+            "inputData": "{\"name\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\", \"phone\": \"+79001234567\", \"preferred_time\": \"any\"}",
+            "expectedResult": "HTTP 201 Created"
+          }
+        ],
+        "postconditions": [
+          "DELETE FROM call_requests WHERE id = <id>"
+        ]
+      },
+      {
+        "id": "TC-JTPZ-40-BE-006",
+        "name": "Имя обрезается trim перед валидацией и сохранением",
+        "tags": ["api", "positive"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-BE-05", "F-JTPZ-40-BE-14"],
+          "acceptanceCriteria": ["AC-JTPZ-40-BE-02"],
+          "userStory": null
+        },
+        "preconditions": [
+          "Сервис CallMeBack запущен"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "action": "POST http://localhost:5000/api/requests",
+            "inputData": "{\"name\": \"  Пётр  \", \"phone\": \"+79001234567\", \"preferred_time\": \"any\"}",
+            "expectedResult": "HTTP 201 Created"
+          },
+          {
+            "step": 2,
+            "action": "SELECT name FROM call_requests WHERE id = <id>",
+            "inputData": "id из ответа",
+            "expectedResult": "name = \"Пётр\" (без ведущих/конечных пробелов)"
+          }
+        ],
+        "postconditions": [
+          "DELETE FROM call_requests WHERE id = <id>"
+        ]
+      },
+      {
+        "id": "TC-JTPZ-40-BE-007",
+        "name": "Отсутствие поля name — 400 validation_failed",
+        "tags": ["api", "negative"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-BE-09", "F-JTPZ-40-BE-05"],
+          "acceptanceCriteria": ["AC-JTPZ-40-BE-04"],
+          "userStory": null
+        },
+        "preconditions": [
+          "Сервис CallMeBack запущен"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "action": "POST http://localhost:5000/api/requests",
+            "inputData": "{\"phone\": \"+79001234567\", \"preferred_time\": \"any\"}",
+            "expectedResult": "HTTP 400 Bad Request. Body: {\"error\": \"validation_failed\", \"fields\": {\"name\": \"<любая строка>\"}}"
+          },
+          {
+            "step": 2,
+            "action": "SELECT COUNT(*) FROM call_requests WHERE phone='+79001234567' AND preferred_time='any'",
+            "inputData": "—",
+            "expectedResult": "Запись не создана (count соответствует исходному состоянию)"
+          }
+        ],
+        "postconditions": []
+      },
+      {
+        "id": "TC-JTPZ-40-BE-008",
+        "name": "Имя короче 2 символов — 400 validation_failed",
+        "tags": ["api", "negative", "boundary"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-BE-05"],
+          "acceptanceCriteria": ["AC-JTPZ-40-BE-05"],
+          "userStory": null
+        },
+        "preconditions": [
+          "Сервис CallMeBack запущен"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "action": "POST http://localhost:5000/api/requests",
+            "inputData": "{\"name\": \"A\", \"phone\": \"+79001234567\", \"preferred_time\": \"any\"}",
+            "expectedResult": "HTTP 400 Bad Request. Body: {\"error\": \"validation_failed\", \"fields\": {\"name\": \"<сообщение>\"}}"
+          }
+        ],
+        "postconditions": []
+      },
+      {
+        "id": "TC-JTPZ-40-BE-009",
+        "name": "Имя длиннее 50 символов — 400 validation_failed",
+        "tags": ["api", "negative", "boundary"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-BE-05"],
+          "acceptanceCriteria": ["AC-JTPZ-40-BE-06"],
+          "userStory": null
+        },
+        "preconditions": [
+          "Сервис CallMeBack запущен"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "action": "POST http://localhost:5000/api/requests",
+            "inputData": "{\"name\": \"<строка из 51 символа 'A'>\", \"phone\": \"+79001234567\", \"preferred_time\": \"any\"}",
+            "expectedResult": "HTTP 400 Bad Request. Body содержит fields.name"
+          }
+        ],
+        "postconditions": []
+      },
+      {
+        "id": "TC-JTPZ-40-BE-010",
+        "name": "Имя из одних пробелов после trim короче 2 символов — 400",
+        "tags": ["api", "negative", "boundary"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-BE-05"],
+          "acceptanceCriteria": ["AC-JTPZ-40-BE-05"],
+          "userStory": null
+        },
+        "preconditions": [
+          "Сервис CallMeBack запущен"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "action": "POST http://localhost:5000/api/requests",
+            "inputData": "{\"name\": \"   \", \"phone\": \"+79001234567\", \"preferred_time\": \"any\"}",
+            "expectedResult": "HTTP 400 Bad Request, fields.name присутствует"
+          }
+        ],
+        "postconditions": []
+      },
+      {
+        "id": "TC-JTPZ-40-BE-011",
+        "name": "Отсутствие поля phone — 400 validation_failed",
+        "tags": ["api", "negative"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-BE-09", "F-JTPZ-40-BE-06"],
+          "acceptanceCriteria": ["AC-JTPZ-40-BE-07"],
+          "userStory": null
+        },
+        "preconditions": [
+          "Сервис CallMeBack запущен"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "action": "POST http://localhost:5000/api/requests",
+            "inputData": "{\"name\": \"Иван\", \"preferred_time\": \"any\"}",
+            "expectedResult": "HTTP 400 Bad Request. Body: {\"error\": \"validation_failed\", \"fields\": {\"phone\": \"<сообщение>\"}}"
+          }
+        ],
+        "postconditions": []
+      },
+      {
+        "id": "TC-JTPZ-40-BE-012",
+        "name": "Слишком короткий phone (+7900123) — 400 invalid format",
+        "tags": ["api", "negative", "boundary"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-BE-06"],
+          "acceptanceCriteria": ["AC-JTPZ-40-BE-08"],
+          "userStory": null
+        },
+        "preconditions": [
+          "Сервис CallMeBack запущен"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "action": "POST http://localhost:5000/api/requests",
+            "inputData": "{\"name\": \"Иван\", \"phone\": \"+7900123\", \"preferred_time\": \"any\"}",
+            "expectedResult": "HTTP 400 Bad Request. Body: {\"error\": \"validation_failed\", \"fields\": {\"phone\": \"invalid format\"}}"
+          }
+        ],
+        "postconditions": []
+      },
+      {
+        "id": "TC-JTPZ-40-BE-013",
+        "name": "Phone без +7 и с пробелами (8 900 123 45 67) — 400 invalid format",
+        "tags": ["api", "negative"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-BE-06"],
+          "acceptanceCriteria": ["AC-JTPZ-40-BE-09"],
+          "userStory": null
+        },
+        "preconditions": [
+          "Сервис CallMeBack запущен"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "action": "POST http://localhost:5000/api/requests",
+            "inputData": "{\"name\": \"Иван\", \"phone\": \"8 900 123 45 67\", \"preferred_time\": \"any\"}",
+            "expectedResult": "HTTP 400 Bad Request. fields.phone = \"invalid format\""
+          }
+        ],
+        "postconditions": []
+      },
+      {
+        "id": "TC-JTPZ-40-BE-014",
+        "name": "Phone длиннее 12 символов (+790012345678) — 400",
+        "tags": ["api", "negative", "boundary"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-BE-06"],
+          "acceptanceCriteria": ["AC-JTPZ-40-BE-08"],
+          "userStory": null
+        },
+        "preconditions": [
+          "Сервис CallMeBack запущен"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "action": "POST http://localhost:5000/api/requests",
+            "inputData": "{\"name\": \"Иван\", \"phone\": \"+790012345678\", \"preferred_time\": \"any\"}",
+            "expectedResult": "HTTP 400 Bad Request, fields.phone = \"invalid format\""
+          }
+        ],
+        "postconditions": []
+      },
+      {
+        "id": "TC-JTPZ-40-BE-015",
+        "name": "Валидный phone +79001234567 сохраняется в БД в нормализованном виде",
+        "tags": ["api", "positive"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-BE-13", "F-JTPZ-40-BE-14", "NF-JTPZ-40-BE-04"],
+          "acceptanceCriteria": ["AC-JTPZ-40-BE-10"],
+          "userStory": null
+        },
+        "preconditions": [
+          "Сервис CallMeBack запущен"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "action": "POST http://localhost:5000/api/requests",
+            "inputData": "{\"name\": \"Иван\", \"phone\": \"+79001234567\", \"preferred_time\": \"any\"}",
+            "expectedResult": "HTTP 201 Created"
+          },
+          {
+            "step": 2,
+            "action": "SELECT phone FROM call_requests WHERE id = <id>",
+            "inputData": "id из ответа",
+            "expectedResult": "phone = \"+79001234567\" (нормализованный)"
+          }
+        ],
+        "postconditions": [
+          "DELETE FROM call_requests WHERE id = <id>"
+        ]
+      },
+      {
+        "id": "TC-JTPZ-40-BE-016",
+        "name": "Отсутствие preferred_time — 400 validation_failed",
+        "tags": ["api", "negative"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-BE-09", "F-JTPZ-40-BE-07"],
+          "acceptanceCriteria": ["AC-JTPZ-40-BE-11"],
+          "userStory": null
+        },
+        "preconditions": [
+          "Сервис CallMeBack запущен"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "action": "POST http://localhost:5000/api/requests",
+            "inputData": "{\"name\": \"Иван\", \"phone\": \"+79001234567\"}",
+            "expectedResult": "HTTP 400 Bad Request. fields.preferred_time присутствует"
+          }
+        ],
+        "postconditions": []
+      },
+      {
+        "id": "TC-JTPZ-40-BE-017",
+        "name": "preferred_time вне enum (next_week) — 400 validation_failed",
+        "tags": ["api", "negative"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-BE-07"],
+          "acceptanceCriteria": ["AC-JTPZ-40-BE-12"],
+          "userStory": null
+        },
+        "preconditions": [
+          "Сервис CallMeBack запущен"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "action": "POST http://localhost:5000/api/requests",
+            "inputData": "{\"name\": \"Иван\", \"phone\": \"+79001234567\", \"preferred_time\": \"next_week\"}",
+            "expectedResult": "HTTP 400 Bad Request, fields.preferred_time присутствует"
+          }
+        ],
+        "postconditions": []
+      },
+      {
+        "id": "TC-JTPZ-40-BE-018",
+        "name": "Поле comment отсутствует — заявка создаётся с пустой строкой в БД",
+        "tags": ["api", "positive"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-BE-08", "F-JTPZ-40-BE-14"],
+          "acceptanceCriteria": ["AC-JTPZ-40-BE-14", "AC-JTPZ-40-BE-02"],
+          "userStory": null
+        },
+        "preconditions": [
+          "Сервис CallMeBack запущен"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "action": "POST http://localhost:5000/api/requests",
+            "inputData": "{\"name\": \"Иван\", \"phone\": \"+79001234567\", \"preferred_time\": \"any\"}",
+            "expectedResult": "HTTP 201 Created"
+          },
+          {
+            "step": 2,
+            "action": "SELECT comment FROM call_requests WHERE id = <id>",
+            "inputData": "id из ответа",
+            "expectedResult": "comment = \"\" (пустая строка)"
+          }
+        ],
+        "postconditions": [
+          "DELETE FROM call_requests WHERE id = <id>"
+        ]
+      },
+      {
+        "id": "TC-JTPZ-40-BE-018b",
+        "name": "Поле comment передано как null — заявка создаётся, в БД сохраняется пустая строка",
+        "tags": ["api", "positive", "boundary"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-BE-08", "F-JTPZ-40-BE-14"],
+          "acceptanceCriteria": ["AC-JTPZ-40-BE-14"],
+          "userStory": null
+        },
+        "preconditions": [
+          "Сервис CallMeBack запущен",
+          "OpenAPI-схема разрешает comment: nullable=true; контракт трактует null эквивалентом отсутствия поля → в БД сохраняется ''"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "action": "POST http://localhost:5000/api/requests",
+            "inputData": "{\"name\": \"Иван\", \"phone\": \"+79001234567\", \"preferred_time\": \"any\", \"comment\": null}",
+            "expectedResult": "HTTP 201 Created"
+          },
+          {
+            "step": 2,
+            "action": "SELECT comment FROM call_requests WHERE id = <id>",
+            "inputData": "id из ответа",
+            "expectedResult": "comment = \"\" (пустая строка; null трактуется как отсутствие поля)"
+          }
+        ],
+        "postconditions": [
+          "DELETE FROM call_requests WHERE id = <id>"
+        ]
+      },
+      {
+        "id": "TC-JTPZ-40-BE-019",
+        "name": "Comment ровно 500 символов — 201 (граница принимается)",
+        "tags": ["api", "positive", "boundary"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-BE-08"],
+          "acceptanceCriteria": ["AC-JTPZ-40-BE-01"],
+          "userStory": null
+        },
+        "preconditions": [
+          "Сервис CallMeBack запущен"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "action": "POST http://localhost:5000/api/requests",
+            "inputData": "{\"name\": \"Иван\", \"phone\": \"+79001234567\", \"preferred_time\": \"any\", \"comment\": \"<строка из 500 символов '*'>\"}",
+            "expectedResult": "HTTP 201 Created"
+          }
+        ],
+        "postconditions": [
+          "DELETE FROM call_requests WHERE id = <id>"
+        ]
+      },
+      {
+        "id": "TC-JTPZ-40-BE-020",
+        "name": "Comment длиннее 500 символов — 400 validation_failed",
+        "tags": ["api", "negative", "boundary"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-BE-08"],
+          "acceptanceCriteria": ["AC-JTPZ-40-BE-15"],
+          "userStory": null
+        },
+        "preconditions": [
+          "Сервис CallMeBack запущен"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "action": "POST http://localhost:5000/api/requests",
+            "inputData": "{\"name\": \"Иван\", \"phone\": \"+79001234567\", \"preferred_time\": \"any\", \"comment\": \"<строка из 501 символа '*'>\"}",
+            "expectedResult": "HTTP 400 Bad Request. fields.comment присутствует"
+          }
+        ],
+        "postconditions": []
+      },
+      {
+        "id": "TC-JTPZ-40-BE-021",
+        "name": "Rate-limit: повторная идентичная заявка с того же IP в течение 60 сек — 429",
+        "tags": ["api", "negative", "smoke"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-BE-10", "F-JTPZ-40-BE-11"],
+          "acceptanceCriteria": ["AC-JTPZ-40-BE-16", "AC-JTPZ-40-BE-17"],
+          "userStory": null
+        },
+        "preconditions": [
+          "Сервис CallMeBack запущен",
+          "Очищен in-memory кэш rate-limit (рестарт сервиса) либо ожидание >60 сек после предыдущих запросов с теми же параметрами",
+          "Источник client_ip — Flask request.remote_addr (X-Forwarded-For не учитывается; за reverse proxy все запросы трактуются с IP прокси — по этой задаче деплой локальный, без прокси)"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "action": "POST http://localhost:5000/api/requests",
+            "inputData": "{\"name\": \"Иван\", \"phone\": \"+79001234567\", \"preferred_time\": \"any\", \"comment\": \"тест\"}",
+            "expectedResult": "HTTP 201 Created. Запомнить id=<id1>"
+          },
+          {
+            "step": 2,
+            "action": "POST http://localhost:5000/api/requests (немедленно, в пределах 60 сек)",
+            "inputData": "Тот же body: {\"name\": \"Иван\", \"phone\": \"+79001234567\", \"preferred_time\": \"any\", \"comment\": \"тест\"}",
+            "expectedResult": "HTTP 429 Too Many Requests. Body: {\"error\": \"rate_limited\"}"
+          },
+          {
+            "step": 3,
+            "action": "SELECT COUNT(*) FROM call_requests WHERE name='Иван' AND phone='+79001234567' AND preferred_time='any' AND comment='тест'",
+            "inputData": "—",
+            "expectedResult": "Только одна запись (id1) — повторная заявка не сохранена"
+          }
+        ],
+        "postconditions": [
+          "DELETE FROM call_requests WHERE id = <id1>"
+        ]
+      },
+      {
+        "id": "TC-JTPZ-40-BE-022",
+        "name": "Rate-limit: после 60 секунд та же заявка с того же IP принимается повторно (201)",
+        "tags": ["api", "positive"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-BE-12"],
+          "acceptanceCriteria": ["AC-JTPZ-40-BE-18"],
+          "userStory": null
+        },
+        "preconditions": [
+          "Сервис CallMeBack запущен",
+          "Очищен in-memory кэш rate-limit"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "action": "POST http://localhost:5000/api/requests",
+            "inputData": "{\"name\": \"Иван\", \"phone\": \"+79001234567\", \"preferred_time\": \"any\", \"comment\": \"rl-test\"}",
+            "expectedResult": "HTTP 201 Created (id1)"
+          },
+          {
+            "step": 2,
+            "action": "Подождать > 60 секунд. POST http://localhost:5000/api/requests",
+            "inputData": "Тот же body: {\"name\": \"Иван\", \"phone\": \"+79001234567\", \"preferred_time\": \"any\", \"comment\": \"rl-test\"}",
+            "expectedResult": "HTTP 201 Created (id2, отличный от id1)"
+          }
+        ],
+        "postconditions": [
+          "DELETE FROM call_requests WHERE id IN (<id1>, <id2>)"
+        ]
+      },
+      {
+        "id": "TC-JTPZ-40-BE-023",
+        "name": "Rate-limit: заявка с тем же name+phone+preferred_time, но другим comment не блокируется",
+        "tags": ["api", "positive"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-BE-10"],
+          "acceptanceCriteria": ["AC-JTPZ-40-BE-19"],
+          "userStory": null
+        },
+        "preconditions": [
+          "Сервис CallMeBack запущен",
+          "Очищен in-memory кэш rate-limit"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "action": "POST http://localhost:5000/api/requests",
+            "inputData": "{\"name\": \"Иван\", \"phone\": \"+79001234567\", \"preferred_time\": \"any\", \"comment\": \"first\"}",
+            "expectedResult": "HTTP 201 Created (id1)"
+          },
+          {
+            "step": 2,
+            "action": "POST http://localhost:5000/api/requests (немедленно)",
+            "inputData": "{\"name\": \"Иван\", \"phone\": \"+79001234567\", \"preferred_time\": \"any\", \"comment\": \"second\"}",
+            "expectedResult": "HTTP 201 Created (id2). Rate-limit не сработал, так как comment отличается"
+          }
+        ],
+        "postconditions": [
+          "DELETE FROM call_requests WHERE id IN (<id1>, <id2>)"
+        ]
+      },
+      {
+        "id": "TC-JTPZ-40-BE-024",
+        "name": "Заголовок ответа Content-Type: application/json; charset=utf-8 при успехе",
+        "tags": ["api", "positive"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-BE-04"],
+          "acceptanceCriteria": ["AC-JTPZ-40-BE-03"],
+          "userStory": null
+        },
+        "preconditions": [
+          "Сервис CallMeBack запущен"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "action": "POST http://localhost:5000/api/requests",
+            "inputData": "{\"name\": \"Иван\", \"phone\": \"+79001234567\", \"preferred_time\": \"any\", \"comment\": \"hdr-test\"}",
+            "expectedResult": "HTTP 201 Created. Заголовок ответа Content-Type: application/json; charset=utf-8"
+          }
+        ],
+        "postconditions": [
+          "DELETE FROM call_requests WHERE id = <id>"
+        ]
+      },
+      {
+        "id": "TC-JTPZ-40-BE-025",
+        "name": "Заголовок ответа Content-Type: application/json; charset=utf-8 при ошибке валидации",
+        "tags": ["api", "negative"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-BE-04"],
+          "acceptanceCriteria": ["AC-JTPZ-40-BE-03"],
+          "userStory": null
+        },
+        "preconditions": [
+          "Сервис CallMeBack запущен"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "action": "POST http://localhost:5000/api/requests",
+            "inputData": "{\"name\": \"X\", \"phone\": \"bad\", \"preferred_time\": \"none\"}",
+            "expectedResult": "HTTP 400. Заголовок ответа Content-Type: application/json; charset=utf-8"
+          }
+        ],
+        "postconditions": []
+      },
+      {
+        "id": "TC-JTPZ-40-BE-026",
+        "name": "Поле created_at в ответе имеет формат YYYY-MM-DDTHH:MM:SS+03:00",
+        "tags": ["api", "positive"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-BE-17", "NF-JTPZ-40-BE-05"],
+          "acceptanceCriteria": ["AC-JTPZ-40-BE-01"],
+          "userStory": null
+        },
+        "preconditions": [
+          "Сервис CallMeBack запущен"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "action": "POST http://localhost:5000/api/requests",
+            "inputData": "{\"name\": \"Иван\", \"phone\": \"+79001234567\", \"preferred_time\": \"any\", \"comment\": \"ts-test\"}",
+            "expectedResult": "HTTP 201 Created. created_at соответствует regex ^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\+03:00$"
+          }
+        ],
+        "postconditions": [
+          "DELETE FROM call_requests WHERE id = <id>"
+        ]
+      },
+      {
+        "id": "TC-JTPZ-40-BE-027",
+        "name": "Эндпоинт публичный — Basic Auth не требуется (запрос без авторизации проходит)",
+        "tags": ["api", "positive", "security"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-BE-02", "NF-JTPZ-40-BE-02", "NF-JTPZ-40-BE-03"],
+          "acceptanceCriteria": ["AC-JTPZ-40-BE-01"],
+          "userStory": null
+        },
+        "preconditions": [
+          "Сервис CallMeBack запущен"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "action": "POST http://localhost:5000/api/requests без заголовка Authorization и без cookies",
+            "inputData": "{\"name\": \"Иван\", \"phone\": \"+79001234567\", \"preferred_time\": \"any\", \"comment\": \"noauth\"}",
+            "expectedResult": "HTTP 201 Created. Не возвращается 401. В ответе нет Set-Cookie с сессионным токеном"
+          }
+        ],
+        "postconditions": [
+          "DELETE FROM call_requests WHERE id = <id>"
+        ]
+      },
+      {
+        "id": "TC-JTPZ-40-BE-028",
+        "name": "Защита от SQL-инъекций — name с SQL-payload не ломает запрос и сохраняется как строка",
+        "tags": ["api", "positive", "security"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-BE-15", "NF-JTPZ-40-BE-01"],
+          "acceptanceCriteria": ["AC-JTPZ-40-BE-02"],
+          "userStory": null
+        },
+        "preconditions": [
+          "Сервис CallMeBack запущен"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "action": "POST http://localhost:5000/api/requests",
+            "inputData": "{\"name\": \"a'); DROP TABLE call_requests;--\", \"phone\": \"+79001234567\", \"preferred_time\": \"any\", \"comment\": \"sqli\"}",
+            "expectedResult": "HTTP 201 Created (длина имени в пределах 2-50 после trim) ИЛИ HTTP 400 при превышении длины. Таблица call_requests существует и доступна"
+          },
+          {
+            "step": 2,
+            "action": "SELECT COUNT(*) FROM call_requests",
+            "inputData": "—",
+            "expectedResult": "Запрос выполняется без ошибок (таблица не удалена)"
+          },
+          {
+            "step": 3,
+            "action": "SELECT name FROM call_requests WHERE id = <id из шага 1, если 201>",
+            "inputData": "id из ответа",
+            "expectedResult": "name сохранён как литеральная строка \"a'); DROP TABLE call_requests;--\""
+          }
+        ],
+        "postconditions": [
+          "DELETE FROM call_requests WHERE id = <id> (если запись была создана)"
+        ]
+      },
+      {
+        "id": "TC-JTPZ-40-BE-029",
+        "name": "Производительность: запрос обрабатывается менее чем за 500 мс",
+        "tags": ["api", "positive"],
+        "traceability": {
+          "requirementIds": ["NF-JTPZ-40-BE-06"],
+          "acceptanceCriteria": ["AC-JTPZ-40-BE-01"],
+          "userStory": null
+        },
+        "preconditions": [
+          "Сервис CallMeBack запущен",
+          "В БД < 10 000 записей в call_requests"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "action": "Замерить время ответа: POST http://localhost:5000/api/requests",
+            "inputData": "{\"name\": \"Иван\", \"phone\": \"+79001234567\", \"preferred_time\": \"any\", \"comment\": \"perf\"}",
+            "expectedResult": "HTTP 201 Created. Полное время ответа < 500 мс"
+          }
+        ],
+        "postconditions": [
+          "DELETE FROM call_requests WHERE id = <id>"
+        ]
+      },
+      {
+        "id": "TC-JTPZ-40-BE-030",
+        "name": "Запись в БД создаётся с status = 'new'",
+        "tags": ["api", "positive"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-BE-14"],
+          "acceptanceCriteria": ["AC-JTPZ-40-BE-02"],
+          "userStory": null
+        },
+        "preconditions": [
+          "Сервис CallMeBack запущен"
+        ],
+        "steps": [
+          {
+            "step": 1,
+            "action": "POST http://localhost:5000/api/requests",
+            "inputData": "{\"name\": \"Иван\", \"phone\": \"+79001234567\", \"preferred_time\": \"any\", \"comment\": \"status-test\"}",
+            "expectedResult": "HTTP 201 Created"
+          },
+          {
+            "step": 2,
+            "action": "SELECT status FROM call_requests WHERE id = <id>",
+            "inputData": "id из ответа",
+            "expectedResult": "status = \"new\""
+          }
+        ],
+        "postconditions": [
+          "DELETE FROM call_requests WHERE id = <id>"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "pipeline": "prepare",
+  "issue_id": "JTPZ-40",
+  "level": "prepare",
+  "current_stage": null,
+  "completed_stages": {
+    "preparation": {"status": "completed", "notes": "1 US + 2 Tasks; requirements-optimizer applied 45 DELETE_WITH_LINK + 3 LINK, reduction 23.1%"},
+    "context_update": {"status": "skipped", "skip_reason": "user_request"},
+    "generation": {"status": "completed", "notes": "59 TC: 30 API + 26 UI + 3 E2E; 1 manual-only; 7 DISC + 9 TD initially open"},
+    "optimization": {"status": "completed", "notes": "0 actions applied; coverage preserved; 8 needs_review deferred (false-positive backend_goal_in_ui)"},
+    "validation_before_automation": {
+      "status": "completed",
+      "initial_open_issues": {"discrepancies": 7, "test_data": 9},
+      "fix_skills_executed": ["test-scenario-discrepancies-fix --auto", "test-scenario-data-fix --auto"],
+      "remaining_open_issues": {"discrepancies": 0, "test_data": 0},
+      "td_decisions": {
+        "closed": ["TD-003", "TD-008", "TD-009"],
+        "deferred_to_level_api": ["TD-001", "TD-002", "TD-004"],
+        "deferred_to_level_ui": ["TD-005", "TD-006", "TD-007"]
+      },
+      "user_decision": "continue"
+    }
+  },
+  "pipeline_completed": "2026-05-10T00:00:00Z",
+  "next_steps": [
+    "pipeline JTPZ-40 --level api",
+    "pipeline JTPZ-40 --level ui"
+  ]
+}

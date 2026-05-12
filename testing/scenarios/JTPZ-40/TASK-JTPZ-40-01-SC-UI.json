@@ -1,0 +1,887 @@
+{
+  "testSuite": {
+    "name": "TASK-JTPZ-40-01",
+    "description": "UI-сценарии формы заявки на обратный звонок (Frontend, isolated): рендер, поля, валидация, кнопка submit, обработка ответов API (с моками), страница /success, адаптив, a11y",
+    "service_name": "Frontend",
+    "level": "ui",
+    "testScope": "isolated",
+    "mockDependencies": [
+      {
+        "service": "Backend POST /api/requests",
+        "description": "Backend endpoint, отвечающий за приём заявки. Мокаем разные коды ответа (201, 400, 429) и сетевые ошибки для изолированной проверки UI-логики обработки.",
+        "mockStrategy": "stub_responses"
+      }
+    ],
+    "testCases": [
+      {
+        "id": "TC-JTPZ-40-FE-001",
+        "name": "Рендер лендинга / : заголовок, подзаголовок, форма с 4 полями",
+        "description": "Проверяет, что GET / возвращает HTML с правильным заголовком h1, подзаголовком и формой со всеми обязательными элементами.",
+        "priority": "HIGH",
+        "preconditions": [
+          "Frontend (callmeback Flask app) запущен на http://localhost:5000",
+          "MOCK: Backend POST /api/requests не вызывается на этом шаге (рендер статической страницы)",
+          "Браузер открыт"
+        ],
+        "testSteps": [
+          {
+            "stepNumber": 1,
+            "action": "Открыть GET http://localhost:5000/",
+            "inputData": "—",
+            "expectedResult": "HTTP 200, Content-Type: text/html. На странице виден элемент h1 ${selector:landing.h1.title} с текстом 'Закажите обратный звонок'."
+          },
+          {
+            "stepNumber": 2,
+            "action": "Найти на странице подзаголовок",
+            "inputData": "—",
+            "expectedResult": "Виден элемент ${selector:landing.subtitle} с текстом 'Перезвоним в удобное вам время'."
+          },
+          {
+            "stepNumber": 3,
+            "action": "Найти на странице карточку формы",
+            "inputData": "—",
+            "expectedResult": "Виден контейнер ${selector:landing.form_card} с белым фоном и тенью. Внутри 4 поля: input[name=name], input[type=tel][name=phone], select[name=preferred_time], textarea[name=comment]."
+          },
+          {
+            "stepNumber": 4,
+            "action": "Найти текст под кнопкой submit",
+            "inputData": "—",
+            "expectedResult": "Виден элемент ${selector:landing.consent_text} с текстом 'Нажимая кнопку, вы соглашаетесь с обработкой персональных данных'."
+          }
+        ],
+        "postconditions": [],
+        "tags": ["positive", "ui"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-FE-01", "F-JTPZ-40-FE-02", "F-JTPZ-40-FE-03", "F-JTPZ-40-FE-04"],
+          "acceptanceCriteria": ["AC-JTPZ-40-FE-01"],
+          "userStory": "US-JTPZ-40"
+        }
+      },
+      {
+        "id": "TC-JTPZ-40-FE-002",
+        "name": "Каждое поле формы имеет связанный <label for=...> (a11y)",
+        "description": "Проверяет, что все 4 поля формы имеют связанный label для скринридеров и кликабельности по подписи.",
+        "priority": "MEDIUM",
+        "preconditions": [
+          "Открыт GET http://localhost:5000/"
+        ],
+        "testSteps": [
+          {
+            "stepNumber": 1,
+            "action": "Найти label для поля **Имя**",
+            "inputData": "—",
+            "expectedResult": "Существует элемент label с атрибутом for, равным id поля input[name=name]. Текст label = 'Имя'."
+          },
+          {
+            "stepNumber": 2,
+            "action": "Найти label для поля **Телефон**",
+            "inputData": "—",
+            "expectedResult": "Существует label[for] = id поля input[name=phone]. Текст label = 'Телефон'."
+          },
+          {
+            "stepNumber": 3,
+            "action": "Найти label для поля **Удобное время**",
+            "inputData": "—",
+            "expectedResult": "Существует label[for] = id поля select[name=preferred_time]. Текст label = 'Удобное время'."
+          },
+          {
+            "stepNumber": 4,
+            "action": "Найти label для поля **Комментарий**",
+            "inputData": "—",
+            "expectedResult": "Существует label[for] = id поля textarea[name=comment]. Текст label = 'Комментарий'."
+          }
+        ],
+        "postconditions": [],
+        "tags": ["positive", "ui"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-FE-09"],
+          "acceptanceCriteria": ["AC-JTPZ-40-FE-02"],
+          "userStory": "US-JTPZ-40"
+        }
+      },
+      {
+        "id": "TC-JTPZ-40-FE-003",
+        "name": "Placeholder'ы полей соответствуют требованиям",
+        "description": "Проверка наличия и точных значений placeholder для полей Имя, Телефон, Комментарий. Поле Удобное время имеет первый элемент-placeholder 'Выберите время'.",
+        "priority": "MEDIUM",
+        "preconditions": [
+          "Открыт GET http://localhost:5000/"
+        ],
+        "testSteps": [
+          {
+            "stepNumber": 1,
+            "action": "Получить атрибут placeholder поля **Имя**",
+            "inputData": "—",
+            "expectedResult": "Поле ${selector:landing.input.name} имеет placeholder='Иван Иванов'."
+          },
+          {
+            "stepNumber": 2,
+            "action": "Получить атрибут placeholder поля **Телефон**",
+            "inputData": "—",
+            "expectedResult": "Поле ${selector:landing.input.phone} имеет type='tel' и placeholder='+7 900 123 45 67'."
+          },
+          {
+            "stepNumber": 3,
+            "action": "Получить первый option в **Удобное время**",
+            "inputData": "—",
+            "expectedResult": "Первый option в ${selector:landing.select.preferred_time} имеет текст 'Выберите время' и пустое value (или value, не входящее в enum within_hour|today_until_18|tomorrow|any)."
+          },
+          {
+            "stepNumber": 4,
+            "action": "Получить атрибут placeholder поля **Комментарий**",
+            "inputData": "—",
+            "expectedResult": "Поле ${selector:landing.textarea.comment} имеет placeholder='Например: удобно звонить после обеда'."
+          }
+        ],
+        "postconditions": [],
+        "tags": ["positive", "ui"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-FE-05", "F-JTPZ-40-FE-06", "F-JTPZ-40-FE-07", "F-JTPZ-40-FE-08"],
+          "acceptanceCriteria": ["AC-JTPZ-40-FE-01"],
+          "userStory": "US-JTPZ-40"
+        }
+      },
+      {
+        "id": "TC-JTPZ-40-FE-004",
+        "name": "Удобное время: select содержит ровно 4 валидных варианта + placeholder",
+        "description": "Проверка, что выпадающий список содержит варианты с value: within_hour, today_until_18, tomorrow, any и соответствующие подписи на русском.",
+        "priority": "HIGH",
+        "preconditions": [
+          "Открыт GET http://localhost:5000/"
+        ],
+        "testSteps": [
+          {
+            "stepNumber": 1,
+            "action": "Получить все options в ${selector:landing.select.preferred_time}",
+            "inputData": "—",
+            "expectedResult": "В select 5 элементов option: первый — placeholder 'Выберите время' (невалидное value), затем 'В течение часа' (value=within_hour), 'Сегодня до 18:00' (value=today_until_18), 'Завтра' (value=tomorrow), 'Без разницы' (value=any)."
+          }
+        ],
+        "postconditions": [],
+        "tags": ["positive", "ui"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-FE-07"],
+          "acceptanceCriteria": ["AC-JTPZ-40-FE-01"],
+          "userStory": "US-JTPZ-40"
+        }
+      },
+      {
+        "id": "TC-JTPZ-40-FE-005",
+        "name": "Кнопка submit по умолчанию disabled при открытии страницы",
+        "description": "При пустой форме (только что открыта /) кнопка 'Заказать звонок' имеет атрибут disabled.",
+        "priority": "HIGH",
+        "preconditions": [
+          "Открыт GET http://localhost:5000/, поля не заполнены"
+        ],
+        "testSteps": [
+          {
+            "stepNumber": 1,
+            "action": "Получить атрибуты кнопки **Заказать звонок**",
+            "inputData": "—",
+            "expectedResult": "Кнопка ${selector:landing.submit_button} имеет атрибут disabled. Текст кнопки = 'Заказать звонок'."
+          }
+        ],
+        "postconditions": [],
+        "tags": ["positive", "ui"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-FE-10"],
+          "acceptanceCriteria": ["AC-JTPZ-40-FE-03"],
+          "userStory": "US-JTPZ-40"
+        }
+      },
+      {
+        "id": "TC-JTPZ-40-FE-006",
+        "name": "Кнопка submit активируется при валидном заполнении всех обязательных полей",
+        "description": "После корректного ввода всех 3 обязательных полей атрибут disabled с кнопки снимается.",
+        "priority": "HIGH",
+        "preconditions": [
+          "Открыт GET http://localhost:5000/, форма пустая, кнопка disabled"
+        ],
+        "testSteps": [
+          {
+            "stepNumber": 1,
+            "action": "Ввести в поле **Имя** валидное значение",
+            "inputData": "name: 'Иван Иванов'",
+            "expectedResult": "Кнопка ${selector:landing.submit_button} остаётся disabled (другие обязательные поля не заполнены)."
+          },
+          {
+            "stepNumber": 2,
+            "action": "Ввести в поле **Телефон** валидный номер",
+            "inputData": "phone: '+79001234567'",
+            "expectedResult": "Кнопка остаётся disabled (поле Удобное время — placeholder)."
+          },
+          {
+            "stepNumber": 3,
+            "action": "Выбрать в **Удобное время** значение 'Без разницы'",
+            "inputData": "preferred_time: any",
+            "expectedResult": "С кнопки ${selector:landing.submit_button} снят атрибут disabled. Кнопка кликабельна."
+          }
+        ],
+        "postconditions": [],
+        "tags": ["positive", "ui"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-FE-11"],
+          "acceptanceCriteria": ["AC-JTPZ-40-FE-04"],
+          "userStory": "US-JTPZ-40"
+        }
+      },
+      {
+        "id": "TC-JTPZ-40-FE-007",
+        "name": "Boundary: имя длиной 1 символ — кнопка submit остаётся disabled",
+        "description": "Граничный negative-кейс: имя короче минимально допустимой длины (2 символа).",
+        "priority": "HIGH",
+        "preconditions": [
+          "Открыт GET http://localhost:5000/, форма пустая"
+        ],
+        "testSteps": [
+          {
+            "stepNumber": 1,
+            "action": "Ввести в поле **Имя** значение длиной 1 символ",
+            "inputData": "name: 'A'",
+            "expectedResult": "Значение в поле есть."
+          },
+          {
+            "stepNumber": 2,
+            "action": "Ввести в поле **Телефон** валидный номер",
+            "inputData": "phone: '+79001234567'",
+            "expectedResult": "Значение в поле есть."
+          },
+          {
+            "stepNumber": 3,
+            "action": "Выбрать в **Удобное время** значение 'Завтра'",
+            "inputData": "preferred_time: tomorrow",
+            "expectedResult": "Значение выбрано."
+          },
+          {
+            "stepNumber": 4,
+            "action": "Проверить состояние кнопки submit",
+            "inputData": "—",
+            "expectedResult": "Кнопка ${selector:landing.submit_button} имеет атрибут disabled (имя короче 2 символов — клиентская валидация не пройдена)."
+          }
+        ],
+        "postconditions": [],
+        "tags": ["negative", "ui", "boundary"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-FE-05", "F-JTPZ-40-FE-11"],
+          "acceptanceCriteria": ["AC-JTPZ-40-FE-05"],
+          "userStory": "US-JTPZ-40"
+        }
+      },
+      {
+        "id": "TC-JTPZ-40-FE-008",
+        "name": "Boundary: имя ровно 2 символа — кнопка submit активна",
+        "description": "Граничный positive: имя минимальной длины. Все остальные обязательные поля валидны.",
+        "priority": "HIGH",
+        "preconditions": [
+          "Открыт GET http://localhost:5000/, форма пустая"
+        ],
+        "testSteps": [
+          {
+            "stepNumber": 1,
+            "action": "Ввести в поле **Имя** значение длиной 2 символа",
+            "inputData": "name: 'Ян'",
+            "expectedResult": "Значение принято."
+          },
+          {
+            "stepNumber": 2,
+            "action": "Ввести валидный телефон и выбрать удобное время",
+            "inputData": "phone: '+79001234567', preferred_time: any",
+            "expectedResult": "Поля заполнены."
+          },
+          {
+            "stepNumber": 3,
+            "action": "Проверить состояние кнопки submit",
+            "inputData": "—",
+            "expectedResult": "Кнопка ${selector:landing.submit_button} активна (без disabled)."
+          }
+        ],
+        "postconditions": [],
+        "tags": ["positive", "ui", "boundary"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-FE-05", "F-JTPZ-40-FE-11"],
+          "acceptanceCriteria": ["AC-JTPZ-40-FE-04"],
+          "userStory": "US-JTPZ-40"
+        }
+      },
+      {
+        "id": "TC-JTPZ-40-FE-009",
+        "name": "Boundary: имя ровно 50 символов — кнопка submit активна",
+        "description": "Граничный positive: имя максимально допустимой длины.",
+        "priority": "MEDIUM",
+        "preconditions": [
+          "Открыт GET http://localhost:5000/, форма пустая"
+        ],
+        "testSteps": [
+          {
+            "stepNumber": 1,
+            "action": "Ввести в поле **Имя** строку длиной 50 символов",
+            "inputData": "name: 'A' * 50",
+            "expectedResult": "Значение принято полностью (поле принимает 50 символов)."
+          },
+          {
+            "stepNumber": 2,
+            "action": "Заполнить остальные обязательные поля валидно",
+            "inputData": "phone: '+79001234567', preferred_time: any",
+            "expectedResult": "Поля заполнены."
+          },
+          {
+            "stepNumber": 3,
+            "action": "Проверить состояние кнопки submit",
+            "inputData": "—",
+            "expectedResult": "Кнопка ${selector:landing.submit_button} активна."
+          }
+        ],
+        "postconditions": [],
+        "tags": ["positive", "ui", "boundary"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-FE-05", "F-JTPZ-40-FE-11"],
+          "acceptanceCriteria": ["AC-JTPZ-40-FE-04"],
+          "userStory": "US-JTPZ-40"
+        }
+      },
+      {
+        "id": "TC-JTPZ-40-FE-010",
+        "name": "Boundary: телефон не соответствует ^\\+7\\d{10}$ — кнопка submit disabled",
+        "description": "Negative: невалидный формат телефона. Проверяется, что клиент не пускает форму на отправку.",
+        "priority": "HIGH",
+        "preconditions": [
+          "Открыт GET http://localhost:5000/, форма пустая"
+        ],
+        "testSteps": [
+          {
+            "stepNumber": 1,
+            "action": "Заполнить имя и удобное время валидно",
+            "inputData": "name: 'Иван Иванов', preferred_time: tomorrow",
+            "expectedResult": "Поля заполнены."
+          },
+          {
+            "stepNumber": 2,
+            "action": "Ввести в поле **Телефон** значение без префикса +7",
+            "inputData": "phone: '89001234567'",
+            "expectedResult": "Кнопка ${selector:landing.submit_button} имеет атрибут disabled."
+          },
+          {
+            "stepNumber": 3,
+            "action": "Стереть и ввести телефон с буквами",
+            "inputData": "phone: '+7abcdefghij'",
+            "expectedResult": "Кнопка submit остаётся disabled."
+          },
+          {
+            "stepNumber": 4,
+            "action": "Стереть и ввести слишком короткий телефон",
+            "inputData": "phone: '+7900'",
+            "expectedResult": "Кнопка submit остаётся disabled."
+          }
+        ],
+        "postconditions": [],
+        "tags": ["negative", "ui", "boundary"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-FE-06", "F-JTPZ-40-FE-11"],
+          "acceptanceCriteria": ["AC-JTPZ-40-FE-05"],
+          "userStory": "US-JTPZ-40"
+        }
+      },
+      {
+        "id": "TC-JTPZ-40-FE-011",
+        "name": "Удобное время = placeholder ('Выберите время') — кнопка submit disabled",
+        "description": "Negative: первый элемент select не считается валидным выбором, кнопка не активируется.",
+        "priority": "HIGH",
+        "preconditions": [
+          "Открыт GET http://localhost:5000/, форма пустая"
+        ],
+        "testSteps": [
+          {
+            "stepNumber": 1,
+            "action": "Заполнить имя и телефон валидно",
+            "inputData": "name: 'Иван Иванов', phone: '+79001234567'",
+            "expectedResult": "Поля заполнены."
+          },
+          {
+            "stepNumber": 2,
+            "action": "Оставить выбор в **Удобное время** на placeholder 'Выберите время'",
+            "inputData": "preferred_time: <placeholder>",
+            "expectedResult": "Кнопка ${selector:landing.submit_button} имеет атрибут disabled."
+          }
+        ],
+        "postconditions": [],
+        "tags": ["negative", "ui"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-FE-07", "F-JTPZ-40-FE-11"],
+          "acceptanceCriteria": ["AC-JTPZ-40-FE-05"],
+          "userStory": "US-JTPZ-40"
+        }
+      },
+      {
+        "id": "TC-JTPZ-40-FE-012",
+        "name": "Submit формы по нажатию Enter из любого поля",
+        "description": "Проверка a11y-требования: форма submitется по Enter из любого input/textarea/select при валидном заполнении.",
+        "priority": "MEDIUM",
+        "preconditions": [
+          "Открыт GET http://localhost:5000/",
+          "MOCK: Backend POST /api/requests возвращает 201 с body {id: 1, status: 'accepted', created_at: '2026-04-23T10:15:00+03:00'}"
+        ],
+        "testSteps": [
+          {
+            "stepNumber": 1,
+            "action": "Заполнить все обязательные поля валидно",
+            "inputData": "name: 'Иван Иванов', phone: '+79001234567', preferred_time: tomorrow",
+            "expectedResult": "Кнопка ${selector:landing.submit_button} активна."
+          },
+          {
+            "stepNumber": 2,
+            "action": "Установить фокус в поле **Имя** и нажать Enter",
+            "inputData": "key: Enter",
+            "expectedResult": "Браузер отправляет POST /api/requests (мок отвечает 201). Происходит редирект на /success."
+          }
+        ],
+        "postconditions": [],
+        "tags": ["positive", "ui"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-FE-13"],
+          "acceptanceCriteria": ["AC-JTPZ-40-FE-06"],
+          "userStory": "US-JTPZ-40"
+        }
+      },
+      {
+        "id": "TC-JTPZ-40-FE-013",
+        "name": "POST /api/requests: правильное тело и заголовок Content-Type",
+        "description": "Проверка, что клиентский JS отправляет fetch с корректным телом JSON и заголовком Content-Type: application/json.",
+        "priority": "HIGH",
+        "preconditions": [
+          "Открыт GET http://localhost:5000/",
+          "MOCK: Backend POST /api/requests возвращает 201 с body {id: 1, status: 'accepted', created_at: '2026-04-23T10:15:00+03:00'} — захватывает request для assertion"
+        ],
+        "testSteps": [
+          {
+            "stepNumber": 1,
+            "action": "Заполнить форму и нажать **Заказать звонок**",
+            "inputData": "name: 'Иван Иванов', phone: '+79001234567', preferred_time: 'within_hour', comment: 'Удобно после обеда'",
+            "expectedResult": "Запрос пойман моком."
+          },
+          {
+            "stepNumber": 2,
+            "action": "Проверить пойманный запрос",
+            "inputData": "—",
+            "expectedResult": "Method=POST, URL=http://localhost:5000/api/requests, заголовок Content-Type='application/json'. Тело JSON: {\"name\":\"Иван Иванов\",\"phone\":\"+79001234567\",\"preferred_time\":\"within_hour\",\"comment\":\"Удобно после обеда\"}."
+          }
+        ],
+        "postconditions": [],
+        "tags": ["positive", "ui"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-FE-12"],
+          "acceptanceCriteria": ["AC-JTPZ-40-FE-07"],
+          "userStory": "US-JTPZ-40"
+        }
+      },
+      {
+        "id": "TC-JTPZ-40-FE-014",
+        "name": "Ответ 201 → редирект на /success",
+        "description": "При успешном ответе backend клиент выполняет window.location.href = '/success'.",
+        "priority": "HIGH",
+        "preconditions": [
+          "Открыт GET http://localhost:5000/",
+          "MOCK: Backend POST /api/requests возвращает 201 Created с body {id: 1, status: 'accepted', created_at: '2026-04-23T10:15:00+03:00'}"
+        ],
+        "testSteps": [
+          {
+            "stepNumber": 1,
+            "action": "Заполнить форму валидно и отправить",
+            "inputData": "name: 'Иван Иванов', phone: '+79001234567', preferred_time: tomorrow",
+            "expectedResult": "POST /api/requests → 201."
+          },
+          {
+            "stepNumber": 2,
+            "action": "Дождаться навигации",
+            "inputData": "—",
+            "expectedResult": "URL = http://localhost:5000/success."
+          }
+        ],
+        "postconditions": [],
+        "tags": ["positive", "ui"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-FE-14"],
+          "acceptanceCriteria": ["AC-JTPZ-40-FE-08"],
+          "userStory": "US-JTPZ-40"
+        }
+      },
+      {
+        "id": "TC-JTPZ-40-FE-015",
+        "name": "Ответ 400 validation_failed → inline-ошибки под полями из fields",
+        "description": "При ответе 400 с {error:'validation_failed', fields:{phone:'invalid format', name:'too short'}} JS отображает inline-ошибки красным цветом под каждым указанным полем. Текст значения из fields[name] выводится UI как есть (form.js: setError(k, msg) использует значение fields[k] напрямую, без локализационного маппинга).",
+        "priority": "HIGH",
+        "preconditions": [
+          "Открыт GET http://localhost:5000/",
+          "MOCK: Backend POST /api/requests возвращает 400 Bad Request с body {\"error\":\"validation_failed\",\"fields\":{\"phone\":\"invalid format\",\"name\":\"too short\"}}"
+        ],
+        "testSteps": [
+          {
+            "stepNumber": 1,
+            "action": "Заполнить форму данными, проходящими клиентскую валидацию, и нажать **Заказать звонок**",
+            "inputData": "name: 'Иван Иванов', phone: '+79001234567', preferred_time: tomorrow",
+            "expectedResult": "POST /api/requests → 400."
+          },
+          {
+            "stepNumber": 2,
+            "action": "Проверить отображение ошибок",
+            "inputData": "—",
+            "expectedResult": "Под полем ${selector:landing.input.phone} виден элемент ${selector:landing.error.phone} с текстом 'invalid format' красного цвета. Под полем ${selector:landing.input.name} виден элемент ${selector:landing.error.name} с текстом 'too short'. URL не изменился (редиректа на /success нет)."
+          }
+        ],
+        "postconditions": [],
+        "tags": ["negative", "ui"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-FE-15"],
+          "acceptanceCriteria": ["AC-JTPZ-40-FE-09"],
+          "userStory": "US-JTPZ-40"
+        }
+      },
+      {
+        "id": "TC-JTPZ-40-FE-016",
+        "name": "Ответ 429 → общее сообщение 'Слишком много запросов. Попробуйте позже'",
+        "description": "При ответе 429 JS отображает общее сообщение об ошибке рядом с формой/кнопкой submit.",
+        "priority": "HIGH",
+        "preconditions": [
+          "Открыт GET http://localhost:5000/",
+          "MOCK: Backend POST /api/requests возвращает 429 Too Many Requests с body {\"error\":\"rate_limited\"}"
+        ],
+        "testSteps": [
+          {
+            "stepNumber": 1,
+            "action": "Заполнить форму валидно и отправить",
+            "inputData": "name: 'Иван Иванов', phone: '+79001234567', preferred_time: tomorrow",
+            "expectedResult": "POST /api/requests → 429."
+          },
+          {
+            "stepNumber": 2,
+            "action": "Проверить отображение ошибки",
+            "inputData": "—",
+            "expectedResult": "Виден элемент ${selector:landing.error.rate_limit} с точным текстом 'Слишком много запросов. Попробуйте позже' рядом с кнопкой ${selector:landing.submit_button}. URL не изменился."
+          }
+        ],
+        "postconditions": [],
+        "tags": ["negative", "ui"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-FE-16"],
+          "acceptanceCriteria": ["AC-JTPZ-40-FE-10"],
+          "userStory": "US-JTPZ-40"
+        }
+      },
+      {
+        "id": "TC-JTPZ-40-FE-017",
+        "name": "Ошибка сети (fetch reject) → inline-сообщение об ошибке",
+        "description": "При сетевой ошибке (fetch rejects, например, оффлайн) JS отображает inline-сообщение об ошибке.",
+        "priority": "MEDIUM",
+        "preconditions": [
+          "Открыт GET http://localhost:5000/",
+          "MOCK: Backend POST /api/requests завершается сетевой ошибкой (route abort/connection refused)"
+        ],
+        "testSteps": [
+          {
+            "stepNumber": 1,
+            "action": "Заполнить форму валидно и отправить",
+            "inputData": "name: 'Иван Иванов', phone: '+79001234567', preferred_time: tomorrow",
+            "expectedResult": "fetch reject."
+          },
+          {
+            "stepNumber": 2,
+            "action": "Проверить отображение ошибки",
+            "inputData": "—",
+            "expectedResult": "Виден элемент ${selector:landing.error.network} с точным текстом 'Нет связи с сервером' (общее formError рядом с кнопкой submit). URL не изменился."
+          }
+        ],
+        "postconditions": [],
+        "tags": ["negative", "ui"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-FE-17"],
+          "acceptanceCriteria": ["AC-JTPZ-40-FE-11"],
+          "userStory": "US-JTPZ-40"
+        }
+      },
+      {
+        "id": "TC-JTPZ-40-FE-018",
+        "name": "Страница /success: текст подтверждения и кнопка 'Заказать ещё'",
+        "description": "GET /success отдаёт HTML с финальным сообщением и кнопкой возврата на /.",
+        "priority": "HIGH",
+        "preconditions": [
+          "Frontend запущен на http://localhost:5000"
+        ],
+        "testSteps": [
+          {
+            "stepNumber": 1,
+            "action": "Открыть GET http://localhost:5000/success",
+            "inputData": "—",
+            "expectedResult": "HTTP 200, Content-Type: text/html. Виден элемент ${selector:success.thank_you_text} с текстом 'Спасибо, мы позвоним вам в выбранное время'."
+          },
+          {
+            "stepNumber": 2,
+            "action": "Найти кнопку 'Заказать ещё'",
+            "inputData": "—",
+            "expectedResult": "Виден элемент ${selector:success.order_again_button} с текстом 'Заказать ещё' (button или ссылка)."
+          },
+          {
+            "stepNumber": 3,
+            "action": "Нажать кнопку **Заказать ещё**",
+            "inputData": "—",
+            "expectedResult": "URL = http://localhost:5000/. Снова отображается форма заявки."
+          }
+        ],
+        "postconditions": [],
+        "tags": ["positive", "ui"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-FE-18", "F-JTPZ-40-FE-19"],
+          "acceptanceCriteria": ["AC-JTPZ-40-FE-12", "AC-JTPZ-40-FE-13"],
+          "userStory": "US-JTPZ-40"
+        }
+      },
+      {
+        "id": "TC-JTPZ-40-FE-019",
+        "name": "Адаптив: viewport <600px — форма занимает всю ширину с padding 16px",
+        "description": "Проверка, что на мобильных устройствах форма растягивается на всю ширину контейнера и padding=16px.",
+        "priority": "MEDIUM",
+        "preconditions": [
+          "Открыт GET http://localhost:5000/",
+          "Размер viewport установлен на 375x812 (iPhone X)"
+        ],
+        "testSteps": [
+          {
+            "stepNumber": 1,
+            "action": "Получить computed style карточки формы",
+            "inputData": "—",
+            "expectedResult": "Карточка ${selector:landing.form_card} имеет padding=16px (computed). Ширина карточки приближена к ширине viewport (за вычетом внешних отступов), не ограничена 480px."
+          }
+        ],
+        "postconditions": [],
+        "tags": ["positive", "ui"],
+        "traceability": {
+          "requirementIds": ["NF-JTPZ-40-FE-09"],
+          "acceptanceCriteria": ["AC-JTPZ-40-FE-16"],
+          "userStory": "US-JTPZ-40"
+        }
+      },
+      {
+        "id": "TC-JTPZ-40-FE-020",
+        "name": "Десктоп: карточка формы — max-width 480px, padding 24px",
+        "description": "Проверка, что на десктопе (viewport ≥600px) карточка имеет максимальную ширину 480px и padding 24px.",
+        "priority": "MEDIUM",
+        "preconditions": [
+          "Открыт GET http://localhost:5000/",
+          "Размер viewport установлен на 1280x800"
+        ],
+        "testSteps": [
+          {
+            "stepNumber": 1,
+            "action": "Получить computed style карточки формы",
+            "inputData": "—",
+            "expectedResult": "Карточка ${selector:landing.form_card} имеет max-width=480px (computed) и padding=24px."
+          }
+        ],
+        "postconditions": [],
+        "tags": ["positive", "ui"],
+        "traceability": {
+          "requirementIds": ["NF-JTPZ-40-FE-01", "NF-JTPZ-40-FE-04"],
+          "acceptanceCriteria": ["AC-JTPZ-40-FE-14"],
+          "userStory": "US-JTPZ-40"
+        }
+      },
+      {
+        "id": "TC-JTPZ-40-FE-021",
+        "name": "Кнопка submit: высота 48px, фон #2563eb, скругление 8px",
+        "description": "Проверка стилей кнопки 'Заказать звонок' (computed style).",
+        "priority": "MEDIUM",
+        "preconditions": [
+          "Открыт GET http://localhost:5000/",
+          "Viewport: 1280x800"
+        ],
+        "testSteps": [
+          {
+            "stepNumber": 1,
+            "action": "Заполнить форму валидно (чтобы кнопка стала активной)",
+            "inputData": "name: 'Иван Иванов', phone: '+79001234567', preferred_time: any",
+            "expectedResult": "Кнопка активна."
+          },
+          {
+            "stepNumber": 2,
+            "action": "Получить computed style кнопки ${selector:landing.submit_button}",
+            "inputData": "—",
+            "expectedResult": "height=48px, background-color эквивалентен #2563eb (rgb(37, 99, 235)), border-radius=8px, color эквивалентен белому, width=100% от родителя (form)."
+          }
+        ],
+        "postconditions": [],
+        "tags": ["positive", "ui"],
+        "traceability": {
+          "requirementIds": ["NF-JTPZ-40-FE-06"],
+          "acceptanceCriteria": ["AC-JTPZ-40-FE-15"],
+          "userStory": "US-JTPZ-40"
+        }
+      },
+      {
+        "id": "TC-JTPZ-40-FE-022",
+        "name": "Кнопка submit в состоянии disabled: opacity 50%, cursor not-allowed",
+        "description": "Проверка визуального состояния disabled-кнопки.",
+        "priority": "LOW",
+        "preconditions": [
+          "Открыт GET http://localhost:5000/, форма пустая (кнопка disabled)"
+        ],
+        "testSteps": [
+          {
+            "stepNumber": 1,
+            "action": "Получить computed style кнопки ${selector:landing.submit_button}",
+            "inputData": "—",
+            "expectedResult": "opacity ≈ 0.5 (50%), cursor='not-allowed'."
+          }
+        ],
+        "postconditions": [],
+        "tags": ["positive", "ui"],
+        "traceability": {
+          "requirementIds": ["NF-JTPZ-40-FE-07"],
+          "acceptanceCriteria": ["AC-JTPZ-40-FE-15"],
+          "userStory": "US-JTPZ-40"
+        }
+      },
+      {
+        "id": "TC-JTPZ-40-FE-023",
+        "name": "Focus-outline виден на всех интерактивных элементах (a11y)",
+        "description": "Проверка, что input/select/textarea/button имеют видимый focus-outline при фокусе с клавиатуры.",
+        "priority": "MEDIUM",
+        "preconditions": [
+          "Открыт GET http://localhost:5000/"
+        ],
+        "testSteps": [
+          {
+            "stepNumber": 1,
+            "action": "Сфокусироваться (Tab) на поле **Имя**",
+            "inputData": "key: Tab",
+            "expectedResult": "Поле ${selector:landing.input.name} имеет computed outline-style != 'none' и outline-width > 0 (видимая обводка)."
+          },
+          {
+            "stepNumber": 2,
+            "action": "Tab → перейти на **Телефон**",
+            "inputData": "key: Tab",
+            "expectedResult": "Видимый outline на ${selector:landing.input.phone}."
+          },
+          {
+            "stepNumber": 3,
+            "action": "Tab → перейти на **Удобное время**",
+            "inputData": "key: Tab",
+            "expectedResult": "Видимый outline на ${selector:landing.select.preferred_time}."
+          },
+          {
+            "stepNumber": 4,
+            "action": "Tab → перейти на **Комментарий**",
+            "inputData": "key: Tab",
+            "expectedResult": "Видимый outline на ${selector:landing.textarea.comment}."
+          },
+          {
+            "stepNumber": 5,
+            "action": "Tab → перейти на кнопку **Заказать звонок**",
+            "inputData": "key: Tab",
+            "expectedResult": "Видимый outline на ${selector:landing.submit_button}."
+          }
+        ],
+        "postconditions": [],
+        "tags": ["positive", "ui"],
+        "traceability": {
+          "requirementIds": ["NF-JTPZ-40-FE-10"],
+          "acceptanceCriteria": ["AC-JTPZ-40-FE-17"],
+          "userStory": "US-JTPZ-40"
+        }
+      },
+      {
+        "id": "TC-JTPZ-40-FE-024",
+        "name": "XSS защита: ввод <script>...</script> в имя/комментарий не выполняется при отображении ошибок",
+        "description": "Проверка, что значения, вернувшиеся в ответе 400 fields, отображаются через textContent / экранирование, а не innerHTML с raw-значениями.",
+        "priority": "HIGH",
+        "preconditions": [
+          "Открыт GET http://localhost:5000/",
+          "MOCK: Backend POST /api/requests возвращает 400 с body {\"error\":\"validation_failed\",\"fields\":{\"name\":\"<img src=x onerror=alert('xss')>\"}}"
+        ],
+        "testSteps": [
+          {
+            "stepNumber": 1,
+            "action": "Заполнить форму и нажать submit",
+            "inputData": "name: 'Иван', phone: '+79001234567', preferred_time: any",
+            "expectedResult": "POST /api/requests → 400 (мок)."
+          },
+          {
+            "stepNumber": 2,
+            "action": "Проверить, что во время отображения ошибки не появилось alert/popup и в DOM нет тэга img из ответа",
+            "inputData": "—",
+            "expectedResult": "alert не вызван (нет диалога). В DOM элемент ${selector:landing.error.name} содержит текст '<img src=x onerror=alert(\\'xss\\')>' как textContent (экранировано). Тег <img> не отрендерен."
+          }
+        ],
+        "postconditions": [],
+        "tags": ["negative", "ui", "security"],
+        "traceability": {
+          "requirementIds": ["NF-JTPZ-40-FE-11"],
+          "acceptanceCriteria": [],
+          "userStory": "US-JTPZ-40"
+        }
+      },
+      {
+        "id": "TC-JTPZ-40-FE-025",
+        "name": "Boundary: комментарий ровно 500 символов — кнопка submit активна",
+        "description": "Граничный positive: максимальная длина опционального поля комментарий.",
+        "priority": "LOW",
+        "preconditions": [
+          "Открыт GET http://localhost:5000/"
+        ],
+        "testSteps": [
+          {
+            "stepNumber": 1,
+            "action": "Заполнить обязательные поля валидно",
+            "inputData": "name: 'Иван', phone: '+79001234567', preferred_time: any",
+            "expectedResult": "Поля заполнены."
+          },
+          {
+            "stepNumber": 2,
+            "action": "Ввести в **Комментарий** строку длиной 500 символов",
+            "inputData": "comment: '*' * 500",
+            "expectedResult": "Все 500 символов приняты в textarea ${selector:landing.textarea.comment}."
+          },
+          {
+            "stepNumber": 3,
+            "action": "Проверить состояние кнопки submit",
+            "inputData": "—",
+            "expectedResult": "Кнопка ${selector:landing.submit_button} активна."
+          }
+        ],
+        "postconditions": [],
+        "tags": ["positive", "ui", "boundary"],
+        "traceability": {
+          "requirementIds": ["F-JTPZ-40-FE-08", "F-JTPZ-40-FE-11"],
+          "acceptanceCriteria": [],
+          "userStory": "US-JTPZ-40"
+        }
+      },
+      {
+        "id": "TC-JTPZ-40-FE-026",
+        "name": "Дизайн соответствует макету визуально (manual)",
+        "description": "Субъективная визуальная сверка финального лендинга с эталонным mockup из описания JTPZ-40 (общая композиция, цвета, типографика, тени карточки).",
+        "priority": "LOW",
+        "manualOnly": true,
+        "manualReason": {
+          "category": "VISUAL_SUBJECTIVE",
+          "description": "Субъективная визуальная оценка соответствия макету (общая композиция, тени, типографика). Численные параметры покрыты автоматизированными TC-021/TC-019/TC-020; этот кейс — обзорный визуальный."
+        },
+        "preconditions": [
+          "Открыт GET http://localhost:5000/ в десктопном браузере (1280x800)"
+        ],
+        "testSteps": [
+          {
+            "stepNumber": 1,
+            "action": "Сравнить визуально страницу с описанием UI mockup из JTPZ-40 (см. testing/jira/JTPZ-40/JTPZ-40.md, раздел UI mockup): центрирование, ширина контента 480px, шрифт заголовка ~28px жирный, подзаголовок #666 ~16px, белая карточка с тенью, кнопка синяя (#2563eb).",
+            "inputData": "—",
+            "expectedResult": "Все визуальные элементы соответствуют макету; отклонений в композиции, цветах, шрифтах не обнаружено."
+          }
+        ],
+        "postconditions": [],
+        "tags": ["positive", "ui", "manual"],
+        "traceability": {
+          "requirementIds": ["NF-JTPZ-40-FE-02", "NF-JTPZ-40-FE-03", "NF-JTPZ-40-FE-05", "NF-JTPZ-40-FE-08"],
+          "acceptanceCriteria": [],
+          "userStory": "US-JTPZ-40"
+        }
+      }
+    ]
+  }
+}

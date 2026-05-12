@@ -1,0 +1,220 @@
+# api_callmeback.yaml
+# Source: gitlab:ai-rnd/qa-benchmark-callmeback (docs/API_CONTRACT.md, app.py)
+# Created: 2026-05-03
+# Updated: 2026-05-03
+# Updated by: global-context-builder
+
+openapi: "3.0.0"
+info:
+  title: "CallMeBack API"
+  version: "1.0.0"
+  description: |
+    REST API виджета обратного звонка. Все ответы — JSON с заголовком
+    `Content-Type: application/json; charset=utf-8`. Временные метки —
+    ISO 8601 в зоне Europe/Moscow (`YYYY-MM-DDTHH:MM:SS+03:00`).
+    Телефон всегда нормализован к виду `+7XXXXXXXXXX`.
+
+servers:
+  - url: "http://localhost:5000"
+    description: "Local dev"
+
+components:
+  securitySchemes:
+    basicAuth:
+      type: http
+      scheme: basic
+      description: "HTTP Basic Auth (логин/пароль из ADMIN_LOGIN/ADMIN_PASSWORD)"
+  schemas:
+    PreferredTime:
+      type: string
+      enum: [within_hour, today_until_18, tomorrow, any]
+    Status:
+      type: string
+      enum: [new, handled]
+    CallRequest:
+      type: object
+      properties:
+        id: { type: integer, example: 1 }
+        name: { type: string, example: "Иван Иванов" }
+        phone: { type: string, example: "+79001234567" }
+        preferred_time: { $ref: '#/components/schemas/PreferredTime' }
+        comment: { type: string, example: "Удобно после 18:00" }
+        created_at: { type: string, format: date-time, example: "2026-04-23T10:15:00+03:00" }
+        status: { $ref: '#/components/schemas/Status' }
+    ValidationError:
+      type: object
+      properties:
+        error: { type: string, example: "validation_failed" }
+        fields:
+          type: object
+          additionalProperties: { type: string }
+          example: { phone: "invalid format" }
+    ErrorEnvelope:
+      type: object
+      properties:
+        error: { type: string }
+
+paths:
+  /api/requests:
+    post:
+      summary: "Создание новой заявки на обратный звонок (публичный)"
+      description: |
+        Публичный эндпоинт без авторизации. Защита от двойного клика —
+        одинаковая заявка (name+phone+preferred_time+comment) с одного IP
+        в течение 60 сек отклоняется с 429.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, phone, preferred_time]
+              properties:
+                name:
+                  type: string
+                  minLength: 2
+                  maxLength: 50
+                  description: "Имя (после trim, 2-50 символов)"
+                phone:
+                  type: string
+                  pattern: '^\+7\d{10}$'
+                  description: "Телефон в формате +7XXXXXXXXXX (12 символов)"
+                preferred_time:
+                  $ref: '#/components/schemas/PreferredTime'
+                comment:
+                  type: string
+                  maxLength: 500
+                  nullable: true
+      responses:
+        '201':
+          description: "Created"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: integer, example: 123 }
+                  status: { type: string, example: "accepted" }
+                  created_at: { type: string, format: date-time, example: "2026-04-23T10:15:00+03:00" }
+        '400':
+          description: "Validation failed"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ValidationError' }
+        '429':
+          description: "Rate limit (повторная отправка с одного IP в 60 сек)"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: { type: string, example: "rate_limited" }
+
+    get:
+      summary: "Получение списка заявок (только для админа)"
+      security:
+        - basicAuth: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [new, handled, all]
+            default: all
+          description: "Фильтр по статусу"
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+          description: "Номер страницы (1-based, фиксированно 20 записей)"
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [created_at_desc, created_at_asc]
+            default: created_at_desc
+          description: "Сортировка по дате создания"
+        - name: phone
+          in: query
+          schema: { type: string }
+          description: "Поиск по подстроке нормализованного телефона"
+      responses:
+        '200':
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/CallRequest' }
+                  total: { type: integer, example: 42 }
+                  page: { type: integer, example: 1 }
+                  per_page: { type: integer, example: 20 }
+        '401':
+          description: "Unauthorized"
+          headers:
+            WWW-Authenticate:
+              schema: { type: string, example: 'Basic realm="admin"' }
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: { type: string, example: "unauthorized" }
+
+  /api/requests/{id}:
+    patch:
+      summary: "Обновление статуса заявки (только для админа)"
+      security:
+        - basicAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [handled]
+                  description: "Допустимое значение — только handled"
+      responses:
+        '200':
+          description: "Updated"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CallRequest' }
+        '400':
+          description: "Invalid status"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: { type: string, example: "invalid_status" }
+        '401':
+          description: "Unauthorized"
+          headers:
+            WWW-Authenticate:
+              schema: { type: string, example: 'Basic realm="admin"' }
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: { type: string, example: "unauthorized" }
+        '404':
+          description: "Not found"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: { type: string, example: "not_found" }

@@ -1,0 +1,13 @@
+# UI tests configuration
+# BASE_URL overridable via env var BASE_URL or FRONTEND_URL
+base_url: "http://localhost:5000"
+frontend_url: "http://localhost:5000"
+timeout: 30000
+viewport:
+  desktop:
+    width: 1280
+    height: 800
+  mobile:
+    width: 375
+    height: 812
+headless: true
